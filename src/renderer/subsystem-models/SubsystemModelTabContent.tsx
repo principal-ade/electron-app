@@ -5,13 +5,19 @@ import { SubsystemModelService } from '../main-process-api/SubsystemModelService
 import { useFileWatch } from '../hooks/useFileWatch';
 import {
   SubsystemModelGraph,
-  type SubsystemTrailSelection,
+  type SubsystemModelGraphProps,
 } from './SubsystemModelGraph';
 
-export const SubsystemModelTabContent: React.FC<{
+export interface SubsystemModelTabContentProps extends Omit<
+  SubsystemModelGraphProps,
+  'model'
+> {
   modelId: string;
-  onTrailSelect?: (selection: SubsystemTrailSelection | null) => void;
-}> = ({ modelId, onTrailSelect }) => {
+}
+
+export const SubsystemModelTabContent: React.FC<
+  SubsystemModelTabContentProps
+> = ({ modelId, onTrailSelect, ...graphProps }) => {
   const { theme } = useTheme();
   const [model, setModel] = useState<SubsystemModelHydrated | null>(null);
   const [loading, setLoading] = useState(true);
@@ -98,5 +104,11 @@ export const SubsystemModelTabContent: React.FC<{
     );
   }
 
-  return <SubsystemModelGraph model={model} onTrailSelect={onTrailSelect} />;
+  return (
+    <SubsystemModelGraph
+      model={model}
+      onTrailSelect={onTrailSelect}
+      {...graphProps}
+    />
+  );
 };

@@ -39,10 +39,52 @@ export interface SubsystemTrailSelection {
   stepIndices?: number[];
 }
 
-export const SubsystemModelGraph: React.FC<{
+type GraphProps = React.ComponentProps<typeof SubsystemComponentGraph>;
+
+/**
+ * Host-facing props for a subsystem graph. Everything beyond `model` is an
+ * optional pass-through to `SubsystemComponentGraph`, so a host can opt into
+ * header actions, canvas overlays, deep-linked trails, step emphasis/issues,
+ * and live agent panels without this adapter having to know about them.
+ */
+export interface SubsystemModelGraphProps {
   model: SubsystemModelHydrated;
   onTrailSelect?: (selection: SubsystemTrailSelection | null) => void;
-}> = ({ model, onTrailSelect }) => {
+  /** Alias for the graph's `onSelect` — a component node was clicked. */
+  onComponentSelect?: GraphProps['onSelect'];
+  onEdgeSelect?: GraphProps['onEdgeSelect'];
+  headerActions?: GraphProps['headerActions'];
+  canvasOverlay?: GraphProps['canvasOverlay'];
+  initialTrailId?: GraphProps['initialTrailId'];
+  onTrailStepHover?: GraphProps['onTrailStepHover'];
+  stepEmphasis?: GraphProps['stepEmphasis'];
+  onRemoveStepEmphasis?: GraphProps['onRemoveStepEmphasis'];
+  issues?: GraphProps['issues'];
+  diagnostic?: GraphProps['diagnostic'];
+  showIssues?: GraphProps['showIssues'];
+  onSelectIssue?: GraphProps['onSelectIssue'];
+  onApplyIssueFix?: GraphProps['onApplyIssueFix'];
+  onHoverIssue?: GraphProps['onHoverIssue'];
+  liveEvents?: GraphProps['liveEvents'];
+  agentsPanel?: GraphProps['agentsPanel'];
+  hideDrawer?: GraphProps['hideDrawer'];
+  trailStepMode?: GraphProps['trailStepMode'];
+  hideSidebar?: GraphProps['hideSidebar'];
+  graphTitle?: GraphProps['graphTitle'];
+  showTrailTitle?: GraphProps['showTrailTitle'];
+  autoPlayTrails?: GraphProps['autoPlayTrails'];
+  onAutoPlayStep?: GraphProps['onAutoPlayStep'];
+  /** Override the graph's persisted working-set key (tab vs ACP preview). */
+  persistKey?: string;
+}
+
+export const SubsystemModelGraph: React.FC<SubsystemModelGraphProps> = ({
+  model,
+  onTrailSelect,
+  onComponentSelect,
+  persistKey,
+  ...graphProps
+}) => {
   const [layoutDirection, setLayoutDirection] = useState<
     'horizontal' | 'vertical' | null
   >(null);
@@ -180,10 +222,12 @@ export const SubsystemModelGraph: React.FC<{
           description={model.description}
           notes={model.notes}
           defaultLayoutDirection={layoutDirection}
-          persistKey={model.id ?? model.title}
+          persistKey={persistKey ?? model.id ?? model.title}
           onTrailSelect={onTrailSelect}
+          onSelect={onComponentSelect}
           renderFileViewer={renderFileViewer}
           renderTrailViewer={renderTrailViewer}
+          {...graphProps}
         />
       )}
     </div>

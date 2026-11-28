@@ -322,6 +322,7 @@ export type AcpSessionEvent =
       request: RequestPermissionRequest;
     }
   | { type: 'tool-processing'; result: AcpToolProcessingResult }
+  | { type: 'open-artifact'; artifact: AcpArtifactAssociation }
   | { type: 'closed'; reason?: string };
 
 export interface AcpSessionEventEnvelope {

@@ -1206,8 +1206,9 @@ function CallInspector({ item }: { item: CorpusCase }) {
               }}
             >
               Shell calls report one empty location. The extractor must recover
-              paths from <code>rawInput.command</code>; the empty location is
-              ignored.
+              paths from <code>rawInput.command</code> (falling back to the
+              shell title, which opencode sets to the command line); the empty
+              location is ignored.
             </span>
           ) : null}
         </div>

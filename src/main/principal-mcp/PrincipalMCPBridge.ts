@@ -1137,6 +1137,8 @@ export class PrincipalMCPBridge extends EventEmitter {
         getAcpService().prompt({ sessionKey, text }),
       associateArtifact: (sessionId, artifact, directory) =>
         getAcpService().associateArtifact(sessionId, artifact, directory),
+      openArtifact: (sessionId, artifact, directory) =>
+        getAcpService().openArtifact(sessionId, artifact, directory),
     });
 
     // ============================================

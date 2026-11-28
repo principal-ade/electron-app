@@ -17,6 +17,7 @@ function setup(overrides: Partial<AcpSessionRouteDependencies> = {}): {
   sessionsHandler: (req: Request, res: Response) => Promise<void>;
   toolCallsHandler: (req: Request, res: Response) => Promise<void>;
   artifactsHandler: (req: Request, res: Response) => Promise<void>;
+  artifactOpenHandler: (req: Request, res: Response) => Promise<void>;
   deps: AcpSessionRouteDependencies;
 } {
   const post = jest.fn();
@@ -70,6 +71,7 @@ function setup(overrides: Partial<AcpSessionRouteDependencies> = {}): {
       sessionUpdates: { agent_message_chunk: 2, tool_call: 1 },
     })),
     associateArtifact: jest.fn(() => true),
+    openArtifact: jest.fn(() => true),
     ...overrides,
   };
   registerAcpSessionRoutes({ get, post } as unknown as Application, deps);
@@ -90,6 +92,9 @@ function setup(overrides: Partial<AcpSessionRouteDependencies> = {}): {
         registeredPath === '/api/acp/sessions/:sessionId/tool-calls',
     )?.[1] as (req: Request, res: Response) => Promise<void>,
     artifactsHandler: findHandler('/api/acp/sessions/:sessionId/artifacts'),
+    artifactOpenHandler: findHandler(
+      '/api/acp/sessions/:sessionId/artifacts/open',
+    ),
     deps,
   };
 }
@@ -515,4 +520,132 @@ test('returns 409 when the session id is ambiguous', async () => {
 
   expect(res.status).toHaveBeenCalledWith(409);
   expect(deps.associateArtifact).not.toHaveBeenCalled();
+});
+
+test('opens an artifact in the active ACP session', async () => {
+  const { artifactOpenHandler, deps } = setup();
+  const res = response();
+
+  await artifactOpenHandler(
+    {
+      headers: {},
+      params: { sessionId: 'ses_1' },
+      body: { kind: 'subsystem-model', id: 'sm_123', title: 'ACP bridge' },
+    } as unknown as Request,
+    res,
+  );
+
+  expect(deps.openArtifact).toHaveBeenCalledWith(
+    'ses_1',
+    { kind: 'subsystem-model', id: 'sm_123', title: 'ACP bridge' },
+    '/repos/acme/app',
+  );
+  expect(res.json).toHaveBeenCalledWith({
+    success: true,
+    opened: true,
+    artifact: { kind: 'subsystem-model', id: 'sm_123', title: 'ACP bridge' },
+  });
+});
+
+test('validates artifact open requests before dispatching', async () => {
+  const { artifactOpenHandler, deps } = setup();
+  const badBodies = [
+    { kind: 'file', id: 'abc' },
+    { kind: 'topic' },
+    { kind: 'topic', id: '' },
+    { kind: 'topic', id: 'x'.repeat(201) },
+    { kind: 'topic', id: 'abc', title: 'x'.repeat(301) },
+    { kind: 'topic', id: 'abc', title: 5 },
+    { kind: 'topic', id: 'abc', directory: 'relative/path' },
+    { kind: 'topic', id: 'abc', extra: true },
+  ];
+
+  for (const body of badBodies) {
+    const res = response();
+    await artifactOpenHandler(
+      {
+        headers: {},
+        params: { sessionId: 'ses_1' },
+        body,
+      } as unknown as Request,
+      res,
+    );
+    expect(res.status).toHaveBeenCalledWith(400);
+  }
+  expect(deps.openArtifact).not.toHaveBeenCalled();
+
+  const browserOrigin = response();
+  await artifactOpenHandler(
+    {
+      headers: { origin: 'https://example.test' },
+      params: { sessionId: 'ses_1' },
+      body: { kind: 'topic', id: 'topic-123' },
+    } as unknown as Request,
+    browserOrigin,
+  );
+  expect(browserOrigin.status).toHaveBeenCalledWith(403);
+  expect(deps.openArtifact).not.toHaveBeenCalled();
+});
+
+test('reports when no live session can open an artifact', async () => {
+  const noSessions = setup({ listActiveSessions: jest.fn(() => []) });
+  const noSessionsResponse = response();
+  await noSessions.artifactOpenHandler(
+    {
+      headers: {},
+      params: { sessionId: 'ses_missing' },
+      body: { kind: 'topic', id: 'topic-123' },
+    } as unknown as Request,
+    noSessionsResponse,
+  );
+  expect(noSessionsResponse.status).toHaveBeenCalledWith(404);
+  expect(noSessions.deps.openArtifact).not.toHaveBeenCalled();
+
+  const rejected = setup({ openArtifact: jest.fn(() => false) });
+  const rejectedResponse = response();
+  await rejected.artifactOpenHandler(
+    {
+      headers: {},
+      params: { sessionId: 'ses_1' },
+      body: { kind: 'topic', id: 'topic-123' },
+    } as unknown as Request,
+    rejectedResponse,
+  );
+  expect(rejectedResponse.status).toHaveBeenCalledWith(500);
+});
+
+test('returns 409 when the artifact open session id is ambiguous', async () => {
+  const { artifactOpenHandler, deps } = setup({
+    listActiveSessions: jest.fn(() => [
+      {
+        sessionId: 'ses_1',
+        agentId: 'opencode',
+        agentName: 'OpenCode',
+        directory: '/repos/acme/app',
+        isPrompting: false,
+        toolCallCount: 0,
+      },
+      {
+        sessionId: 'ses_1',
+        agentId: 'opencode',
+        agentName: 'OpenCode',
+        directory: '/repos/acme/other',
+        isPrompting: false,
+        toolCallCount: 0,
+      },
+    ]),
+  });
+  const res = response();
+
+  await artifactOpenHandler(
+    {
+      headers: {},
+      params: { sessionId: 'ses_1' },
+      body: { kind: 'topic', id: 'topic-123' },
+    } as unknown as Request,
+    res,
+  );
+
+  expect(res.status).toHaveBeenCalledWith(409);
+  expect(deps.openArtifact).not.toHaveBeenCalled();
 });

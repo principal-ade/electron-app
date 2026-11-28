@@ -1108,7 +1108,7 @@ export const bridgeRouteCatalog: BridgeRouteGroup[] = [
   {
     name: 'acp-sessions',
     description:
-      'Inspect active ACP sessions and recent tool-call summaries, associate app artifacts with a session, open ACP sessions in the Principal window, and send prompts to active sessions in registered repositories.',
+      'Inspect active ACP sessions and recent tool-call summaries, associate and open app artifacts inside an ACP session, open ACP sessions in the Principal window, and send prompts to active sessions in registered repositories.',
     routes: [
       {
         method: 'GET',
@@ -1187,9 +1187,47 @@ export const bridgeRouteCatalog: BridgeRouteGroup[] = [
         notes: [
           'Use this to surface the topics, subsystem models, or drawings you are working with so the user sees them in the ACP tab without you pasting IDs into chat.',
           'The Artifacts list is derived from the replayed conversation, so the association survives renderer reloads and app restarts; it does not modify the artifact itself.',
-          'The artifact is listed only; it does not open or focus the preview pane.',
+          'The artifact is listed only; use POST /api/acp/sessions/:sessionId/artifacts/open to show it in the ACP tab.',
           'Users can also attach artifacts by dragging them into the ACP panel; user attachments are persisted per ACP session and included as context on every prompt.',
           'An OpenCode agent can discover its own session ID by running echo $OPENCODE_SESSION_ID in a shell.',
+        ],
+        example: {
+          kind: 'subsystem-model',
+          id: 'sm_123',
+          title: 'ACP bridge',
+        },
+      },
+      {
+        method: 'POST',
+        path: '/api/acp/sessions/:sessionId/artifacts/open',
+        summary:
+          'Open an associated artifact in the ACP tab, showing a subsystem model in the full-surface view while chat stays mounted.',
+        parameters: {
+          sessionId:
+            'ACP session ID from GET /api/acp/sessions. For an OpenCode agent this equals $OPENCODE_SESSION_ID.',
+        },
+        body: {
+          kind: 'string (required): "topic", "subsystem-model", or "drawing".',
+          id: 'string (required): artifact ID, at most 200 characters.',
+          title:
+            'string (optional): display title, at most 300 characters; blank is ignored.',
+          directory:
+            'string (optional): absolute session directory; required to disambiguate duplicate session IDs.',
+        },
+        response:
+          '{ success: true, opened: true, artifact: { kind, id, title? } }',
+        errors: {
+          '400':
+            'Malformed request, invalid kind/id/title, or directory outside registered repositories.',
+          '403': 'Browser-origin requests are not allowed.',
+          '404': 'No active ACP session matches the session ID.',
+          '409': 'Session ID is ambiguous; provide the directory.',
+          '500': 'The ACP tab could not open the artifact.',
+        },
+        notes: [
+          'Associate the artifact first with POST /api/acp/sessions/:sessionId/artifacts, then call this route with the same kind/id to drive the UI.',
+          'For a subsystem model this opens the full-surface model view inside the ACP session; the transcript is replaced but the composer stays mounted so the user can keep chatting.',
+          'opened: true confirms the renderer event was dispatched, not that the renderer acknowledged it or finished loading the model.',
         ],
         example: {
           kind: 'subsystem-model',

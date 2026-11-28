@@ -38,6 +38,11 @@ export interface AcpSessionRouteDependencies {
     artifact: AcpArtifactAssociation,
     directory?: string,
   ): boolean;
+  openArtifact(
+    sessionId: string,
+    artifact: AcpArtifactAssociation,
+    directory?: string,
+  ): boolean;
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -452,6 +457,193 @@ export function registerAcpSessionRoutes(
       res.status(500).json({
         success: false,
         error: 'could not associate the artifact with the ACP session',
+      });
+    } finally {
+      span.end();
+    }
+  });
+
+  /**
+   * Drive the ACP tab itself: dispatch an open-artifact event to the one live
+   * session. Unlike association, this reaches the renderer's full-surface
+   * model view so the agent can show a model while chat stays mounted.
+   */
+  app.post('/api/acp/sessions/:sessionId/artifacts/open', async (req, res) => {
+    if (rejectBrowserOrigin(req, res)) return;
+
+    const sessionId =
+      typeof req.params.sessionId === 'string' ? req.params.sessionId : '';
+    if (!sessionId) {
+      res.status(400).json({ success: false, error: 'sessionId is required' });
+      return;
+    }
+
+    const body = isObject(req.body) ? req.body : null;
+    if (
+      !body ||
+      Object.keys(body).some(
+        (key) => !['kind', 'id', 'title', 'directory'].includes(key),
+      )
+    ) {
+      res.status(400).json({
+        success: false,
+        error: 'body must contain only kind, id, title and directory',
+      });
+      return;
+    }
+
+    const kind = body.kind;
+    if (
+      typeof kind !== 'string' ||
+      !ARTIFACT_KINDS.includes(kind as (typeof ARTIFACT_KINDS)[number])
+    ) {
+      res.status(400).json({
+        success: false,
+        error: 'kind must be topic, subsystem-model or drawing',
+      });
+      return;
+    }
+
+    const id = typeof body.id === 'string' ? body.id.trim() : '';
+    if (!id || id.length > MAX_ARTIFACT_ID_LENGTH) {
+      res.status(400).json({
+        success: false,
+        error: 'id is required and must be at most 200 characters',
+      });
+      return;
+    }
+
+    if (body.title !== undefined && typeof body.title !== 'string') {
+      res.status(400).json({
+        success: false,
+        error: 'title must be a string when provided',
+      });
+      return;
+    }
+    const trimmedTitle =
+      typeof body.title === 'string' ? body.title.trim() : undefined;
+    if (
+      trimmedTitle !== undefined &&
+      trimmedTitle.length > MAX_ARTIFACT_TITLE_LENGTH
+    ) {
+      res.status(400).json({
+        success: false,
+        error: 'title must be at most 300 characters when provided',
+      });
+      return;
+    }
+    const title = trimmedTitle ? trimmedTitle : undefined;
+
+    if (body.directory !== undefined && typeof body.directory !== 'string') {
+      res.status(400).json({
+        success: false,
+        error: 'directory must be a string when provided',
+      });
+      return;
+    }
+    const directory =
+      typeof body.directory === 'string' ? body.directory : undefined;
+    if (directory !== undefined && !path.isAbsolute(directory)) {
+      res.status(400).json({
+        success: false,
+        error: 'directory must be absolute',
+      });
+      return;
+    }
+
+    const span = tracer.startSpan('principal_mcp.acp.session.artifacts.open', {
+      attributes: {
+        'acp.artifact.kind': kind,
+        'http.method': 'POST',
+        'http.path': '/api/acp/sessions/:sessionId/artifacts/open',
+      },
+    });
+    try {
+      const repositoryDirectories = (
+        await deps.getRepositoryDirectories()
+      ).filter((value) => typeof value === 'string' && path.isAbsolute(value));
+      if (
+        directory &&
+        !repositoryDirectories.some((root) => isWithin(directory, root))
+      ) {
+        span.addEvent('principal_mcp.acp.artifact.open.rejected', {
+          reason: 'directory-outside-repositories',
+        });
+        span.setStatus({ code: SpanStatusCode.ERROR });
+        res.status(400).json({
+          success: false,
+          error: 'directory must be inside a registered repository',
+        });
+        return;
+      }
+
+      const sessions = deps
+        .listActiveSessions()
+        .filter(
+          (session) =>
+            session.sessionId === sessionId &&
+            (!directory || session.directory === directory) &&
+            repositoryDirectories.some((root) =>
+              isWithin(session.directory, root),
+            ),
+        );
+      span.setAttribute('acp.session.match_count', sessions.length);
+      if (sessions.length === 0) {
+        span.addEvent('principal_mcp.acp.artifact.open.rejected', {
+          reason: 'no-session',
+        });
+        span.setStatus({ code: SpanStatusCode.ERROR });
+        res.status(404).json({
+          success: false,
+          error: 'no active ACP session found for this sessionId',
+        });
+        return;
+      }
+      if (sessions.length > 1) {
+        span.addEvent('principal_mcp.acp.artifact.open.rejected', {
+          reason: 'ambiguous-session',
+        });
+        span.setStatus({ code: SpanStatusCode.ERROR });
+        res.status(409).json({
+          success: false,
+          error: 'sessionId is ambiguous; provide the directory',
+        });
+        return;
+      }
+
+      const session = sessions[0];
+      const artifact: AcpArtifactAssociation = {
+        kind: kind as AcpArtifactAssociation['kind'],
+        id,
+        ...(title === undefined ? {} : { title }),
+      };
+      const opened = deps.openArtifact(sessionId, artifact, session.directory);
+      if (!opened) {
+        span.addEvent('principal_mcp.acp.artifact.open.rejected', {
+          reason: 'open-failed',
+        });
+        span.setStatus({ code: SpanStatusCode.ERROR });
+        res.status(500).json({
+          success: false,
+          error: 'the ACP tab could not open the artifact',
+        });
+        return;
+      }
+
+      span.addEvent('principal_mcp.acp.artifact.open.dispatched', {
+        'acp.artifact.kind': artifact.kind,
+      });
+      span.setStatus({ code: SpanStatusCode.OK });
+      res.json({ success: true, opened: true, artifact });
+    } catch (error) {
+      span.setAttribute(
+        'error.type',
+        error instanceof Error ? error.name : typeof error,
+      );
+      span.setStatus({ code: SpanStatusCode.ERROR });
+      res.status(500).json({
+        success: false,
+        error: 'could not open the artifact in the ACP session',
       });
     } finally {
       span.end();

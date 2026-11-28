@@ -1,4 +1,5 @@
 import type { Preview } from '@storybook/react-webpack5';
+import { acpStorySubsystemModel } from '../src/renderer/subsystem-models/__fixtures__/subsystemModelFixture';
 
 // Mock window.electron and window.mainProcess for Storybook to prevent errors
 if (typeof window !== 'undefined') {
@@ -10,8 +11,38 @@ if (typeof window !== 'undefined') {
       // no preload, so resolve every channel to undefined and treat `on`
       // subscriptions as no-ops returning an unsubscribe function.
       ipcRenderer: {
-        invoke: (..._args: unknown[]) => Promise.resolve(undefined),
-        on: (..._args: unknown[]) => () => {},
+        invoke: (channel: string, ..._args: unknown[]) => {
+          // Subsystem model stories need hydrated data; TIPC's generic invoke
+          // path otherwise resolves undefined and the graph never mounts.
+          if (channel === 'subsystemModel_get') {
+            return Promise.resolve(acpStorySubsystemModel);
+          }
+          if (channel === 'subsystemModel_getFilePath') {
+            return Promise.resolve(
+              '/mock/principal-ade/electron-app/acp-bridge.subsystem.yaml',
+            );
+          }
+          if (channel === 'subsystemModel_list') {
+            return Promise.resolve([
+              {
+                id: acpStorySubsystemModel.id ?? 'sm_acp_story',
+                title: acpStorySubsystemModel.title,
+                description: acpStorySubsystemModel.description,
+                updatedAt: acpStorySubsystemModel.updatedAt ?? '2026-01-01',
+                componentCount: acpStorySubsystemModel.components.length,
+                edgeCount:
+                  acpStorySubsystemModel.trails?.reduce(
+                    (total, trail) => total + trail.steps.length,
+                    0,
+                  ) ?? 0,
+              },
+            ]);
+          }
+          return Promise.resolve(undefined);
+        },
+        on:
+          (..._args: unknown[]) =>
+          () => {},
         off: (..._args: unknown[]) => {},
         send: (..._args: unknown[]) => {},
         removeListener: (..._args: unknown[]) => {},
@@ -33,8 +64,10 @@ if (typeof window !== 'undefined') {
         getBranchStatus: () => Promise.resolve(null),
       },
       fileSystem: {
-        readFile: (path: string) => Promise.resolve({ content: `Mock content for ${path}` }),
-        writeFile: (path: string, content: string) => Promise.resolve({ success: true }),
+        readFile: (path: string) =>
+          Promise.resolve({ content: `Mock content for ${path}` }),
+        writeFile: (path: string, content: string) =>
+          Promise.resolve({ success: true }),
         readDirectory: (path: string) => Promise.resolve([]),
         exists: (path: string) => Promise.resolve(true),
         getFileTree: () => Promise.resolve(null),
@@ -84,19 +117,26 @@ console.log(example);
           return Promise.resolve({ content: `Mock content for ${path}` });
         },
         writeFile: (path: string, content: string) => {
-          console.log('[Storybook Mock] Writing file:', path, 'content length:', content.length);
+          console.log(
+            '[Storybook Mock] Writing file:',
+            path,
+            'content length:',
+            content.length,
+          );
           return Promise.resolve({ success: true });
         },
         readDirectory: (path: string) => Promise.resolve([]),
-        getFileStats: (path: string) => Promise.resolve({
-          isFile: true,
-          isDirectory: false,
-          size: 1024,
-          modified: new Date().toISOString()
-        }),
+        getFileStats: (path: string) =>
+          Promise.resolve({
+            isFile: true,
+            isDirectory: false,
+            size: 1024,
+            modified: new Date().toISOString(),
+          }),
         deleteFile: (path: string) => Promise.resolve({ success: true }),
         watchFile: (path: string) => Promise.resolve({ unsubscribe: () => {} }),
-        onFileChange: (callback: any) => ({ unsubscribe: () => {} }),
+        stopWatchingFile: (path: string) => Promise.resolve(),
+        onFileChange: (callback: any) => () => {},
       },
       repositoryMonitoring: {
         onGitStatusChanged: (callback: any) => {
@@ -117,11 +157,16 @@ console.log(example);
         getBranchStatus: (repoPath: string) => Promise.resolve(null),
         getFileTree: (repoPath: string) => Promise.resolve(null),
         getPackages: (repoPath: string) => Promise.resolve(null),
-        getRepositoryCacheSnapshot: (repoPath: string) => Promise.resolve({ repoPath, slices: {} }),
-        registerRepository: (repoPath: string) => Promise.resolve({ success: true }),
-        unregisterRepository: (repoPath: string) => Promise.resolve({ success: true }),
-        getMonitoringStatus: () => Promise.resolve({ isMonitoring: false, repositories: [] }),
-        executeTool: (request: any) => Promise.resolve({ success: true, result: {} }),
+        getRepositoryCacheSnapshot: (repoPath: string) =>
+          Promise.resolve({ repoPath, slices: {} }),
+        registerRepository: (repoPath: string) =>
+          Promise.resolve({ success: true }),
+        unregisterRepository: (repoPath: string) =>
+          Promise.resolve({ success: true }),
+        getMonitoringStatus: () =>
+          Promise.resolve({ isMonitoring: false, repositories: [] }),
+        executeTool: (request: any) =>
+          Promise.resolve({ success: true, result: {} }),
         getMarkdownFiles: (repoPath: string) => Promise.resolve([]),
         getQualityMetrics: (repoPath: string) => Promise.resolve(null),
       },
@@ -133,7 +178,8 @@ console.log(example);
         getRepository: (repoPath: string) => Promise.resolve(null),
         getAllRepositories: () => Promise.resolve([]),
         addRepository: (repo: any) => Promise.resolve({ success: true }),
-        removeRepository: (repoPath: string) => Promise.resolve({ success: true }),
+        removeRepository: (repoPath: string) =>
+          Promise.resolve({ success: true }),
         updateRepository: (repo: any) => Promise.resolve({ success: true }),
         // AlexandriaService.getRepositories() goes through tipc, so it lands
         // on ipcRenderer.invoke above and doesn't need an entry here. Listed
@@ -182,7 +228,8 @@ console.log(example);
           }),
         deleteFile: () => Promise.resolve({ success: true }),
         watchFile: () => Promise.resolve({ unsubscribe: () => {} }),
-        onFileChange: () => ({ unsubscribe: () => {} }),
+        stopWatchingFile: () => Promise.resolve(),
+        onFileChange: () => () => {},
       },
       // ShellService.openExternal — quietly succeed in storybook.
       shell: {
@@ -263,8 +310,8 @@ const preview: Preview = {
   parameters: {
     controls: {
       matchers: {
-       color: /(background|color)$/i,
-       date: /Date$/i,
+        color: /(background|color)$/i,
+        date: /Date$/i,
       },
     },
   },

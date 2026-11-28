@@ -31,6 +31,7 @@ import {
   type CityData,
   type HighlightLayer,
 } from '@principal-ai/file-city-react';
+import { stepClaimKey } from '@principal-ai/subsystems-react/dist/subsystem/stepEmphasis';
 import { PrincipalMark } from '../../components/PrincipalMark';
 import { useFileTree } from '@pierre/trees/react';
 import type { GitStatusEntry } from '@pierre/trees';
@@ -94,6 +95,7 @@ import {
   acpArtifactKey,
   dedupeAcpArtifacts,
 } from '../../utils/acpArtifactDrag';
+import { useAcpStepEmphasis } from './subsystemModelEmphasis';
 
 const acpArtifactTracer = getTracer('principal-ade-dev-workspace');
 
@@ -197,6 +199,15 @@ export interface ACPSessionViewProps {
   modelError?: string;
   /** User-attached artifacts persisted for this ACP session. */
   sessionArtifacts?: AcpArtifactAssociation[];
+  /**
+   * Open a subsystem model in the full-surface view. A changing `requestId`
+   * reopens the same model after it was closed.
+   */
+  initialModelView?: {
+    modelId: string;
+    title?: string;
+    requestId?: string;
+  } | null;
   /** Pull request linked to this tab for one-click access. */
   pullRequest?: AcpLinkedPullRequest;
   onLinkPullRequest?: (pullRequest: AcpLinkedPullRequest) => void;
@@ -567,6 +578,7 @@ function ACPToolCallsPanel({
   onUnlinkPullRequest,
   onRemoveArtifact,
   onOpenArtifact,
+  onExpandArtifact,
   onOpenFilePreview,
   onCloseFilePreview,
   artifactDropHandlers,
@@ -587,6 +599,7 @@ function ACPToolCallsPanel({
   onUnlinkPullRequest?: () => void;
   onRemoveArtifact?: (artifact: AcpArtifactAssociation) => void;
   onOpenArtifact: (artifact: AcpArtifactRef) => void;
+  onExpandArtifact?: (artifact: AcpArtifactRef) => void;
   onOpenFilePreview: (relPath: string) => void;
   onCloseFilePreview: () => void;
   artifactDropHandlers: AcpArtifactDragHandlers;
@@ -1003,13 +1016,17 @@ function ACPToolCallsPanel({
                     ...associatedTitles,
                     ...artifactTitles,
                   });
+                  const canExpand =
+                    kind === 'subsystem-model' && Boolean(onExpandArtifact);
+                  const canRemove =
+                    source === 'user' && Boolean(onRemoveArtifact);
                   return (
                     <li
                       className="acp-session__artifact-card"
                       key={artifactKey(kind, id)}
                     >
                       <button
-                        className={`acp-session__artifact-open${isSelected ? ' is-selected' : ''}${source === 'user' ? ' has-remove' : ''}`}
+                        className={`acp-session__artifact-open${isSelected ? ' is-selected' : ''}${canExpand || canRemove ? ' has-actions' : ''}`}
                         type="button"
                         onClick={() => onOpenArtifact({ kind, id, title })}
                         aria-pressed={isSelected}
@@ -1037,16 +1054,36 @@ function ACPToolCallsPanel({
                           </small>
                         </span>
                       </button>
-                      {source === 'user' && onRemoveArtifact ? (
-                        <button
-                          className="acp-session__artifact-remove"
-                          type="button"
-                          aria-label={`Remove ${artifactKindLabel(kind)} ${title} from this session`}
-                          title="Remove from this session"
-                          onClick={() => onRemoveArtifact({ kind, id, title })}
-                        >
-                          <X size={13} />
-                        </button>
+                      {canExpand || canRemove ? (
+                        <div className="acp-session__artifact-actions">
+                          {canExpand ? (
+                            <button
+                              className="acp-session__artifact-expand"
+                              type="button"
+                              aria-label={`Open ${title} in the full subsystem model view`}
+                              title="Open full model view"
+                              onClick={() =>
+                                onExpandArtifact?.({ kind, id, title })
+                              }
+                            >
+                              <Network size={13} />
+                              <span>Model</span>
+                            </button>
+                          ) : null}
+                          {canRemove && onRemoveArtifact ? (
+                            <button
+                              className="acp-session__artifact-remove"
+                              type="button"
+                              aria-label={`Remove ${artifactKindLabel(kind)} ${title} from this session`}
+                              title="Remove from this session"
+                              onClick={() =>
+                                onRemoveArtifact({ kind, id, title })
+                              }
+                            >
+                              <X size={13} />
+                            </button>
+                          ) : null}
+                        </div>
                       ) : null}
                     </li>
                   );
@@ -1872,6 +1909,77 @@ function ACPActivityMapOverlay({
   );
 }
 
+/**
+ * Full-surface view of the subsystem model driving this session. It mirrors
+ * the activity map's placement — replacing the transcript but leaving the
+ * composer mounted — so the agent can be prompted while the graph stays open.
+ */
+export function ACPModelViewOverlay({
+  modelId,
+  title,
+  messages,
+  onClose,
+  onTrailSelect,
+}: {
+  modelId: string;
+  title?: string;
+  messages: readonly AcpChatMessage[];
+  onClose: () => void;
+  onTrailSelect?: (selection: SubsystemTrailSelection | null) => void;
+}) {
+  const label = title?.trim() || `Subsystem model ${modelId}`;
+  const {
+    document: emphasisDocument,
+    emphasis,
+    remove,
+  } = useAcpStepEmphasis(modelId, messages);
+
+  return (
+    <section
+      id="acp-model-view"
+      className="acp-session__activity-map acp-session__model-view"
+      role="region"
+      aria-label={`Subsystem model: ${label}`}
+    >
+      <div className="acp-session__activity-map-body">
+        <div className="acp-session__activity-map-canvas">
+          <SubsystemModelTabContent
+            modelId={modelId}
+            persistKey={`acp-model-view:${modelId}`}
+            onTrailSelect={onTrailSelect}
+            stepEmphasis={emphasis}
+            onRemoveStepEmphasis={(trail, stepIndex) => {
+              const step = trail.steps[stepIndex];
+              if (step) remove(trail.id, stepClaimKey(step));
+            }}
+            headerActions={
+              <>
+                {emphasisDocument.emphasis.length > 0 ? (
+                  <span
+                    className="acp-session__model-emphasis-count"
+                    title="Agent-guided steps"
+                  >
+                    {emphasisDocument.emphasis.length} guided
+                  </span>
+                ) : null}
+                <button
+                  className="acp-session__activity-map-close"
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close subsystem model"
+                  title="Close subsystem model"
+                >
+                  <X size={15} />
+                </button>
+              </>
+            }
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const COPY_FEEDBACK_MS = 1400;
 
 /**
@@ -1937,6 +2045,7 @@ export function ACPSessionView({
   modelSelection,
   modelError,
   sessionArtifacts = [],
+  initialModelView,
   pullRequest,
   onLinkPullRequest,
   onUnlinkPullRequest,
@@ -1972,6 +2081,7 @@ export function ACPSessionView({
   const [topicPreviewError, setTopicPreviewError] = useState(false);
   const [topicPreviewHeight, setTopicPreviewHeight] = useState(75);
   const [activityMapOpen, setActivityMapOpen] = useState(false);
+  const [modelViewOpen, setModelViewOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const chatViewportRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
@@ -1994,13 +2104,38 @@ export function ACPSessionView({
   } = useWorkspaceCity(workspacePath);
 
   useEffect(() => {
-    if (!activityMapOpen) return;
+    const modelId = initialModelView?.modelId;
+    if (!modelId) return;
+    setActivityMapOpen(false);
+    setSelectedArtifact({
+      kind: 'subsystem-model',
+      id: modelId,
+      title:
+        initialModelView?.title ??
+        artifactFallbackTitle('subsystem-model', modelId),
+    });
+    setModelViewOpen(true);
+  }, [
+    initialModelView?.modelId,
+    initialModelView?.title,
+    initialModelView?.requestId,
+  ]);
+
+  useEffect(() => {
+    if (!activityMapOpen && !modelViewOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setActivityMapOpen(false);
+      if (event.key !== 'Escape') return;
+      setActivityMapOpen(false);
+      setModelViewOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activityMapOpen]);
+  }, [activityMapOpen, modelViewOpen]);
+
+  const openActivityMap = useCallback(() => {
+    setModelViewOpen(false);
+    setActivityMapOpen(true);
+  }, []);
 
   const startTopicPreviewResize = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
@@ -2142,14 +2277,16 @@ export function ACPSessionView({
   }, [isActive, isPrompting]);
 
   useEffect(() => {
-    if (!activityMapOpen || !isActive || isPrompting) return;
-    // Opening the map replaces the transcript; keep follow-up typing pointed
-    // at the composer below it.
+    if ((!activityMapOpen && !modelViewOpen) || !isActive || isPrompting) {
+      return;
+    }
+    // Opening the map or model replaces the transcript; keep follow-up typing
+    // pointed at the composer below it.
     const frame = requestAnimationFrame(() => {
       textareaRef.current?.focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [activityMapOpen, isActive, isPrompting]);
+  }, [activityMapOpen, modelViewOpen, isActive, isPrompting]);
 
   const submit = () => {
     const text = draft.trim();
@@ -2219,6 +2356,19 @@ export function ACPSessionView({
     },
     [selectedArtifact, topicPreviewClosing],
   );
+
+  const openModelView = useCallback((artifact: AcpArtifactRef) => {
+    if (artifact.kind !== 'subsystem-model') return;
+    setActivityMapOpen(false);
+    setSelectedTopicReference(null);
+    setSelectedModelReference(null);
+    setSelectedDrawingReference(null);
+    setTopicPreviewClosing(false);
+    setFilePreviewClosing(false);
+    setSelectedPreviewFile(null);
+    setSelectedArtifact(artifact);
+    setModelViewOpen(true);
+  }, []);
 
   const openOnArtifactDrop = useCallback(
     (artifact: AcpArtifactAssociation) => {
@@ -2466,6 +2616,37 @@ export function ACPSessionView({
     repository?.name ||
     workspacePath.split(/[\\/]/).filter(Boolean).pop() ||
     workspacePath;
+  const modelViewArtifact = useMemo<AcpArtifactRef | null>(() => {
+    if (selectedArtifact?.kind === 'subsystem-model') return selectedArtifact;
+    const attached = sessionArtifacts.find(
+      (artifact) => artifact.kind === 'subsystem-model',
+    );
+    if (attached) {
+      return {
+        kind: 'subsystem-model',
+        id: attached.id,
+        title:
+          attached.title ??
+          artifactFallbackTitle('subsystem-model', attached.id),
+      };
+    }
+    const toolMessages = messages.filter(
+      (message): message is Extract<AcpChatMessage, { role: 'tool' }> =>
+        message.role === 'tool',
+    );
+    const called = artifactsFromCalls(toolMessages).find(
+      (artifact) => artifact.kind === 'subsystem-model',
+    );
+    if (!called) return null;
+    const titles = associationTitlesFromCalls(toolMessages);
+    return {
+      kind: 'subsystem-model',
+      id: called.id,
+      title:
+        titles[artifactKey('subsystem-model', called.id)] ??
+        artifactFallbackTitle('subsystem-model', called.id),
+    };
+  }, [messages, selectedArtifact, sessionArtifacts]);
   const artifactPreview = selectedArtifact ? (
     <section
       className={`acp-session__topic-preview${topicPreviewClosing ? ' is-closing' : ''}`}
@@ -2493,6 +2674,7 @@ export function ACPSessionView({
         {selectedArtifact.kind === 'subsystem-model' ? (
           <SubsystemModelTabContent
             modelId={selectedArtifact.id}
+            persistKey={`acp-inline:${selectedArtifact.id}`}
             onTrailSelect={handleModelTrailSelect}
           />
         ) : selectedArtifact.kind === 'drawing' ? (
@@ -2625,25 +2807,43 @@ export function ACPSessionView({
     >
       <header className="acp-session__topbar">
         <ACPWorkspaceIdentity sessionTitle={sessionTitle} />
-        {activityMapOpen ? null : (
-          <button
-            className={`acp-session__thinking-toggle${
-              hideThinking ? ' is-active' : ''
-            }`}
-            type="button"
-            aria-pressed={hideThinking}
-            title={
-              hideThinking
-                ? 'Show the agent’s thinking text'
-                : 'Hide the agent’s thinking text and show a compact activity summary'
-            }
-            onClick={onToggleHideThinking}
-          >
-            {hideThinking ? <EyeOff size={14} /> : <Eye size={14} />}
-            <span>Thinking</span>
-          </button>
+        {activityMapOpen || modelViewOpen ? null : (
+          <div className="acp-session__topbar-toggles">
+            <button
+              className={`acp-session__thinking-toggle${
+                hideThinking ? ' is-active' : ''
+              }`}
+              type="button"
+              aria-pressed={hideThinking}
+              title={
+                hideThinking
+                  ? 'Show the agent’s thinking text'
+                  : 'Hide the agent’s thinking text and show a compact activity summary'
+              }
+              onClick={onToggleHideThinking}
+            >
+              {hideThinking ? <EyeOff size={14} /> : <Eye size={14} />}
+              <span>Thinking</span>
+            </button>
+            <button
+              className="acp-session__thinking-toggle acp-session__model-toggle"
+              type="button"
+              disabled={!modelViewArtifact}
+              title={
+                modelViewArtifact
+                  ? `Open ${modelViewArtifact.title} as a full-surface model view`
+                  : 'No subsystem model is attached to this session'
+              }
+              onClick={() =>
+                modelViewArtifact ? openModelView(modelViewArtifact) : undefined
+              }
+            >
+              <Network size={14} />
+              <span>Model</span>
+            </button>
+          </div>
         )}
-        {activityMapOpen ? null : (
+        {activityMapOpen || modelViewOpen ? null : (
           <div
             className="acp-session__activity-switch"
             role="tablist"
@@ -2672,12 +2872,12 @@ export function ACPSessionView({
       </header>
 
       <div
-        className={`acp-session__workspace${activityMapOpen ? ' is-map-open' : ''}`}
+        className={`acp-session__workspace${activityMapOpen ? ' is-map-open' : ''}${modelViewOpen ? ' is-model-open' : ''}`}
       >
         <div className="acp-session__main">
           <div className="acp-session__surface">
             <div
-              className={`acp-session__chat-viewport${chatArtifactDrop.isDragOver ? ' is-artifact-drop-active' : ''}${activityMapOpen ? ' is-map-hidden' : ''}`}
+              className={`acp-session__chat-viewport${chatArtifactDrop.isDragOver ? ' is-artifact-drop-active' : ''}${activityMapOpen ? ' is-map-hidden' : ''}${modelViewOpen ? ' is-model-hidden' : ''}`}
               ref={chatViewportRef}
               {...chatArtifactDrop.dragHandlers}
             >
@@ -2832,13 +3032,13 @@ export function ACPSessionView({
                       thoughtCount={currentPromptThoughtCount}
                       toolCallCount={currentPromptToolCallCount}
                       expanded={activityMapOpen}
-                      onExpand={() => setActivityMapOpen(true)}
+                      onExpand={openActivityMap}
                     />
                   ) : activityStatus ? (
                     <button
                       className="acp-session__activity-status acp-session__activity-status--interactive"
                       type="button"
-                      onClick={() => setActivityMapOpen(true)}
+                      onClick={openActivityMap}
                       aria-label={`${activityStatus} — open activity map`}
                       title="Open the activity map"
                     >
@@ -2881,6 +3081,18 @@ export function ACPSessionView({
                   openFilePreview(relPath);
                 }}
                 workspacePath={workspacePath}
+              />
+            ) : null}
+            {modelViewOpen && modelViewArtifact ? (
+              <ACPModelViewOverlay
+                modelId={modelViewArtifact.id}
+                title={modelViewArtifact.title}
+                messages={messages}
+                onClose={() => {
+                  setModelViewOpen(false);
+                  textareaRef.current?.focus();
+                }}
+                onTrailSelect={handleModelTrailSelect}
               />
             ) : null}
           </div>
@@ -3115,7 +3327,7 @@ export function ACPSessionView({
             </div>
           </div>
         </div>
-        {activityMapOpen ? null : (
+        {activityMapOpen || modelViewOpen ? null : (
           <ACPToolCallsPanel
             calls={messages}
             workspacePath={workspacePath}
@@ -3132,6 +3344,7 @@ export function ACPSessionView({
             onUnlinkPullRequest={onUnlinkPullRequest}
             onRemoveArtifact={onRemoveArtifact}
             onOpenArtifact={openArtifactPreview}
+            onExpandArtifact={openModelView}
             onOpenFilePreview={openFilePreview}
             onCloseFilePreview={closeFilePreview}
             artifactDropHandlers={panelArtifactDrop.dragHandlers}

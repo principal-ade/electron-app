@@ -53,6 +53,9 @@ describe('acpPromptContent', () => {
       type: 'text',
       text: 'hello',
     });
+    expect((content[0] as { text: string }).text).toContain(
+      'call open_subsystem_model',
+    );
   });
 
   it('includes staged artifacts once and dedupes links already associated', () => {

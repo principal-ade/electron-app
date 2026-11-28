@@ -64,10 +64,16 @@ function artifactLine(artifact: AcpArtifactAssociation): string {
 export function formatAssociatedArtifacts(
   artifacts: AcpArtifactAssociation[],
 ): string {
-  return [
+  const lines = [
     'Associated artifacts for this session:',
     ...artifacts.map(artifactLine),
-  ].join('\n');
+  ];
+  if (artifacts.some((artifact) => artifact.kind === 'subsystem-model')) {
+    lines.push(
+      'To show a subsystem model in this ACP chat, call open_subsystem_model (or POST /api/acp/sessions/:sessionId/artifacts/open) after associating it.',
+    );
+  }
+  return lines.join('\n');
 }
 
 export function formatStagedArtifacts(

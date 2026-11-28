@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useTheme } from '@principal-ade/industry-theme';
 import type { ProgramStatusRecord } from '@industry-theme/xterm-terminal-panel';
 import { FileCityLogoAnimated } from '@principal-ai/logo-component';
@@ -465,6 +471,11 @@ export function ACPTabContent({
   >();
   const [modelError, setModelError] = useState<string | undefined>();
   const [hideThinking, setHideThinking] = useState(true);
+  const [modelViewRequest, setModelViewRequest] = useState<{
+    modelId: string;
+    title?: string;
+    requestId: string;
+  } | null>(null);
 
   const messageIdRef = useRef(0);
   const generationRef = useRef(0);
@@ -475,6 +486,7 @@ export function ACPTabContent({
   const pendingArtifactsRef = useRef<AcpArtifactAssociation[]>([]);
   const sessionIdRef = useRef<string | null>(null);
   const artifactMutationRef = useRef(0);
+  const artifactOpenRequestRef = useRef(0);
 
   const nextMessageId = useCallback(
     () => `acp-message-${++messageIdRef.current}`,
@@ -607,6 +619,17 @@ export function ACPTabContent({
           setMessages((previous) =>
             applyToolProcessingResult(previous, event.result, nextMessageId),
           );
+          return;
+        }
+
+        if (event.type === 'open-artifact') {
+          if (event.artifact.kind === 'subsystem-model') {
+            setModelViewRequest({
+              modelId: event.artifact.id,
+              title: event.artifact.title,
+              requestId: `bridge-${++artifactOpenRequestRef.current}`,
+            });
+          }
           return;
         }
 
@@ -978,6 +1001,7 @@ export function ACPTabContent({
         modelSelection={modelSelection}
         modelError={modelError}
         sessionArtifacts={artifacts}
+        initialModelView={modelViewRequest}
         pullRequest={tab.pullRequest}
         onLinkPullRequest={linkPullRequest}
         onUnlinkPullRequest={unlinkPullRequest}

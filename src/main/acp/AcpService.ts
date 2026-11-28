@@ -713,6 +713,29 @@ class AcpService {
     }
   }
 
+  /**
+   * Ask the renderer tab for a live session to open an associated artifact.
+   * This only dispatches a UI event: the model/topic/drawing itself is not
+   * changed, and the artifact association must already exist for the tab to
+   * resolve it. Returns false when no single live session matches.
+   */
+  openArtifact(
+    sessionId: string,
+    artifact: AcpArtifactAssociation,
+    directory?: string,
+  ): boolean {
+    const matches = [...this.entries.values()].filter(
+      (entry) =>
+        !entry.closed &&
+        entry.sessionReady &&
+        entry.sessionId === sessionId &&
+        (!directory || entry.directory === directory),
+    );
+    if (matches.length !== 1) return false;
+    this.emit(matches[0], { type: 'open-artifact', artifact });
+    return true;
+  }
+
   async disconnect(request: { sessionKey: string }): Promise<void> {
     return withAcpSpan('acp.disconnect', async (span) => {
       const entry = this.entries.get(request.sessionKey);
