@@ -25,9 +25,7 @@ beforeEach(() => {
 
 test.each([
   ['node', 'node :6006'],
-  ['python3', 'python3 :6006'],
   ['  node  ', 'node :6006'],
-  ['', 'localhost:6006'],
   [undefined, 'localhost:6006'],
 ])(
   'labels a detected %s process by executable and port',

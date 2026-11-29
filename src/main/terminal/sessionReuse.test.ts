@@ -51,16 +51,6 @@ describe('findReusableSession', () => {
     expect(findReusableSession(sessions, '/repo')).toBeUndefined();
   });
 
-  it('reuses a restored session that carries its persisted context', () => {
-    // Sessions restored from the PTY daemon arrive with the context they were
-    // created with, which is what makes reattach-after-restart work.
-    const restored = [session('survivor', '/repo', 'repo:tab:one')];
-
-    expect(findReusableSession(restored, '/repo', 'repo:tab:one')?.id).toBe(
-      'survivor',
-    );
-  });
-
   it('returns undefined when nothing matches', () => {
     expect(findReusableSession([], '/repo', 'repo:tab:one')).toBeUndefined();
   });

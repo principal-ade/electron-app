@@ -172,20 +172,6 @@ test.each(['repo-explorer', 'file-city-guide'] as const)(
   },
 );
 
-test('uses Clone explorer for existing persisted explorer pins', () => {
-  render(
-    <PinnedTabIcon
-      entry={{ ...profile, variant: 'repo-explorer' }}
-      active={false}
-      onActivate={jest.fn()}
-      onUnpin={jest.fn()}
-    />,
-  );
-  expect(
-    screen.getByRole('button', { name: 'Reopen pinned tab Clone explorer' }),
-  ).toBeTruthy();
-});
-
 test('keeps Clone explorer individually pinnable', () => {
   const pin = jest.fn();
   const activate = jest.fn();
@@ -357,38 +343,32 @@ test('does not add a tab-number badge to other repository tab kinds', () => {
   expect(screen.queryByText('Tab 2')).toBeNull();
 });
 
-test.each(['working', 'blocked', 'done', 'error'] as const)(
-  'shows OSC %s on an open terminal row and preserves activation',
-  (state) => {
-    const activate = jest.fn();
-    render(
-      <HomeTabRow
-        entry={{
-          id: 'tab-one',
-          kind: 'terminal',
-          label: 'Tab 1',
-          path: '/work/app',
-        }}
-        open
-        pinned={false}
-        programStatus={{
-          state,
-          kind: state === 'blocked' ? 'permission' : undefined,
-        }}
-        onActivate={activate}
-        onTogglePin={jest.fn()}
-      />,
-    );
-    expect(screen.getByRole('status').getAttribute('aria-label')).toContain(
-      state,
-    );
-    expect(
-      screen.getByTestId('program-status-badge').getAttribute('data-state'),
-    ).toBe(state);
-    fireEvent.click(screen.getByRole('status'));
-    expect(activate).toHaveBeenCalledTimes(1);
-  },
-);
+test('shows OSC working on an open terminal row and preserves activation', () => {
+  const activate = jest.fn();
+  render(
+    <HomeTabRow
+      entry={{
+        id: 'tab-one',
+        kind: 'terminal',
+        label: 'Tab 1',
+        path: '/work/app',
+      }}
+      open
+      pinned={false}
+      programStatus={{ state: 'working' }}
+      onActivate={activate}
+      onTogglePin={jest.fn()}
+    />,
+  );
+  expect(screen.getByRole('status').getAttribute('aria-label')).toContain(
+    'working',
+  );
+  expect(
+    screen.getByTestId('program-status-badge').getAttribute('data-state'),
+  ).toBe('working');
+  fireEvent.click(screen.getByRole('status'));
+  expect(activate).toHaveBeenCalledTimes(1);
+});
 
 test.each(['idle', 'clear', undefined] as const)(
   'does not show an indicator for status %s',

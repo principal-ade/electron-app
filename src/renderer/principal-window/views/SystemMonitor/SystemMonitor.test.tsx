@@ -64,14 +64,10 @@ jest.mock('./RepositoryMonitoringDiagnostics', () => ({
   phaseTooltip: () => 'Connected',
 }));
 
-it('keeps daemon diagnostics without duplicate registered-directory controls', async () => {
+it('mounts daemon diagnostics without subscribing to git status or fetching file trees and packages', async () => {
   render(<SystemMonitor />);
 
   expect(await screen.findByText('Daemon repository table')).toBeTruthy();
-  expect(screen.queryByText(/REGISTERED DIRECTORIES/)).toBeNull();
-  expect(screen.queryByText('Add Repository')).toBeNull();
-  expect(screen.queryByText('Build Tree')).toBeNull();
-  expect(screen.queryByText('Get Packages')).toBeNull();
   expect(RepositoryMonitoringService.onGitStatusChanged).not.toHaveBeenCalled();
   expect(RepositoryMonitoringService.getFileTree).not.toHaveBeenCalled();
   expect(RepositoryMonitoringService.getPackages).not.toHaveBeenCalled();

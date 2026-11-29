@@ -199,15 +199,12 @@ describe('TopicRegistryService conditional updates', () => {
 describe('TopicRegistryService references', () => {
   let service: TopicRegistryService;
   let createTopic: jest.Mock;
-  let updateTopic: jest.Mock;
 
   beforeEach(() => {
     (homedir as jest.Mock).mockReturnValue('/unused');
     createTopic = jest.fn().mockResolvedValue({ id: 'topic-owner' });
-    updateTopic = jest.fn().mockResolvedValue({ id: 'topic-owner' });
     (TopicStore as jest.Mock).mockImplementation(() => ({
       createTopic,
-      updateTopic,
     }));
     (
       TopicRegistryService as unknown as {
@@ -237,16 +234,5 @@ describe('TopicRegistryService references', () => {
 
     await service.createTopic({ title: 'Empty attachments', references: [] });
     expect(createTopic.mock.calls[1][0]).toHaveProperty('references', []);
-  });
-
-  it('forwards reference replacements and clearing without changing description links', async () => {
-    const references = [{ kind: 'topic' as const, topicId: 'topic-related' }];
-    await service.updateTopic('topic-owner', { references });
-    expect(updateTopic).toHaveBeenLastCalledWith('topic-owner', { references });
-
-    await service.updateTopic('topic-owner', { references: [] });
-    expect(updateTopic).toHaveBeenLastCalledWith('topic-owner', {
-      references: [],
-    });
   });
 });

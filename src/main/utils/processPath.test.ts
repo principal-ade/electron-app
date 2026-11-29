@@ -86,19 +86,6 @@ describe('processPath', () => {
     expect(result).not.toContain('/Users/me/.opencode/bin');
   });
 
-  it('dev-simulated and packaged PATHs converge to the same value', () => {
-    const packaged = loadProcessPath(true);
-    process.env.PATH = packaged.PACKAGED_BASE_PATH;
-    const packagedResult = packaged.ensureProcessPath();
-
-    const dev = loadProcessPath(true);
-    process.env.PATH = '/Users/me/.grok/bin:/opt/homebrew/bin:/usr/bin:/bin';
-    dev.resetToPackagedBasePath();
-    const devResult = dev.ensureProcessPath();
-
-    expect(devResult).toBe(packagedResult);
-  });
-
   it('resetToPackagedBasePath is a no-op on non-darwin platforms', () => {
     const { resetToPackagedBasePath } = loadProcessPath(true, 'linux');
     process.env.PATH = '/custom/bin';

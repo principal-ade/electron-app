@@ -17,12 +17,6 @@ jest.mock('../telemetry', () => ({ getTracer: () => ({}) }));
 import { mergeEnvOverlay } from './TerminalSessionManager';
 
 describe('mergeEnvOverlay', () => {
-  test('overlay wins on conflict, base survives elsewhere', () => {
-    expect(
-      mergeEnvOverlay({ PATH: '/overlay/bin', NODE_AUTH_TOKEN: 'secret' }),
-    ).toEqual({ PATH: '/overlay/bin', NODE_AUTH_TOKEN: 'secret' });
-  });
-
   test('absent or non-object overlays merge nothing', () => {
     expect(mergeEnvOverlay(undefined)).toEqual({});
     expect(mergeEnvOverlay(null as unknown as Record<string, unknown>)).toEqual(

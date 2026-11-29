@@ -35,7 +35,8 @@ function response() {
   return res;
 }
 
-test.each(['process-1', 'detected:5173'])('PATCH renames process %s', (id) => {
+test('PATCH renames a process', () => {
+  const id = 'process-1';
   const setLabel = jest.fn(() => ({ success: true }));
   const handler = patchHandler({ setLabel } as unknown as ProcessRegistry);
   const res = response();

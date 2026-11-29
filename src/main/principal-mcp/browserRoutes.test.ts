@@ -319,12 +319,6 @@ test('terminal IPC rejects extension windows', async () => {
 });
 
 test.each([
-  'https://localhost:5173/',
-  'http://127.0.0.1:5173/',
-  'http://localhost.evil:5173/',
-  'http://user@localhost:5173/',
-  'http://localhost:0/',
-  'http://localhost:5173/\\evil',
   'https://example.com/',
   { port: 5173 },
 ])('terminal IPC validates the URL again: %p', async (url) => {

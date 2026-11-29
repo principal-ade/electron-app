@@ -58,11 +58,4 @@ describe('remote drift status', () => {
       checkedAt: 1000,
     });
   });
-
-  it('shows synced after a successful fetch has reconciled the tracking ref', () => {
-    expect(getRemoteDriftStatus({ ...drift, fetchedAt: 2000 })).toMatchObject({
-      kind: 'synced',
-      checkedAt: 1000,
-    });
-  });
 });

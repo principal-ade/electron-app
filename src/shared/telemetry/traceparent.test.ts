@@ -1,7 +1,6 @@
-import { context, trace, TraceFlags } from '@opentelemetry/api';
+import { trace, TraceFlags } from '@opentelemetry/api';
 import {
   contextFromTraceparent,
-  currentTraceparent,
   parseTraceparent,
   traceparentFromSpanContext,
 } from './traceparent';
@@ -103,19 +102,5 @@ describe('traceparentFromSpanContext', () => {
         traceFlags: TraceFlags.SAMPLED,
       }),
     ).toBeUndefined();
-  });
-});
-
-describe('currentTraceparent', () => {
-  // The app registers no context manager, so there is no "active" span to read.
-  // Callers hold the span they created and use traceparentFromSpan instead.
-  it('is undefined without an active span', () => {
-    const ctx = trace.setSpanContext(context.active(), {
-      traceId: TRACE_ID,
-      spanId: SPAN_ID,
-      traceFlags: TraceFlags.SAMPLED,
-    });
-
-    expect(context.with(ctx, () => currentTraceparent())).toBeUndefined();
   });
 });

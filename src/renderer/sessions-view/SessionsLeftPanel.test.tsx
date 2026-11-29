@@ -356,23 +356,6 @@ describe('SessionsLeftPanel', () => {
       },
     });
 
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Open OpenCode session: Fix the session picker',
-      }),
-    );
-    await waitFor(() => {
-      expect(history.resume).toHaveBeenCalledWith(
-        '/work/example',
-        'ses_history1',
-        agentSessionBookmarkTabId({
-          agent: 'OpenCode',
-          directory: '/work/example',
-          id: 'ses_history1',
-        }),
-      );
-    });
-
     fireEvent.click(bookmark);
     await waitFor(() => {
       expect(

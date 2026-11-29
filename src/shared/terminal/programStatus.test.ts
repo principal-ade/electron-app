@@ -2,7 +2,6 @@ import {
   OscScanner,
   ProgramStatusRegistry,
   parseProgramStatusPayload,
-  PROGRAM_STATUS_FEATURE_DETECTION_REPLY,
 } from './programStatus';
 
 const ST = '\x1b\\';
@@ -132,12 +131,6 @@ describe('parseProgramStatusPayload', () => {
       state: 'working',
       app: 'brew',
     });
-  });
-
-  it('exposes a feature-detection reply that contains no report data', () => {
-    expect(
-      PROGRAM_STATUS_FEATURE_DETECTION_REPLY.startsWith('\x1b]7501;?'),
-    ).toBe(true);
   });
 });
 

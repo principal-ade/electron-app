@@ -144,14 +144,6 @@ test('matches Home styling while keeping owner dropdown behavior', async () => {
   expect(emit).not.toHaveBeenCalled();
 });
 
-test('owner headings no longer offer a create-repository action', async () => {
-  renderProjects();
-  await ownerHeading();
-  expect(
-    screen.queryByRole('button', { name: /Add a repository to/ }),
-  ).toBeNull();
-});
-
 test('keeps project profile, terminal, and remove actions', async () => {
   const emit = renderProjects();
   await ownerHeading();

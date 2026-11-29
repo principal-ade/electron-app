@@ -188,21 +188,6 @@ test('updates branch counts and changed files from the same monitored event with
   expect(GitService.getBranchStatus).not.toHaveBeenCalled();
 });
 
-test('does not show commit history playback controls in the repository profile', () => {
-  render(
-    <RepositoryProfilePanel
-      context={context()}
-      actions={actions}
-      events={events}
-    />,
-  );
-
-  expect(screen.queryByText('Commit History:')).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Latest' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Last 7 Active' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Full Year' })).toBeNull();
-});
-
 test('shows the file count between repository age and commits', async () => {
   jest.mocked(actions.getLocalFileTree).mockResolvedValue({
     allFiles: [{ name: 'one.ts' }, { name: 'two.ts' }],

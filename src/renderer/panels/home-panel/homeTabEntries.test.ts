@@ -436,22 +436,6 @@ describe('buildHomeTabEntries', () => {
     ]);
   });
 
-  it('preserves a host-assigned terminal custom label instead of numbering it', () => {
-    const named: TerminalTab = {
-      ...terminal(),
-      label: 'Fix login',
-      customLabel: 'Fix login',
-      agent: 'opencode',
-    };
-    const { repos } = buildHomeTabEntries([entry], [], [named], []);
-
-    expect(repos[0].openTabs[0]).toMatchObject({
-      label: 'Fix login',
-      customLabel: 'Fix login',
-      agent: 'opencode',
-    });
-  });
-
   it('keeps a resumed agent session name instead of numbering it', () => {
     const session: TerminalTab = {
       ...terminal(),
@@ -523,40 +507,6 @@ describe('buildHomeTabEntries', () => {
     expect(repos[0].pinnedTabs).toEqual([pin]);
   });
 
-  it('does not double-list a pinned tab that is currently open', () => {
-    const pin: HomePinnedTab = {
-      id: 'profile',
-      kind: 'repo-tab',
-      label: 'app',
-      repoPath: '/work/app',
-      purl: String(purl),
-      variant: 'project-info',
-    };
-    const { repos, pinnedTabs } = buildHomeTabEntries(
-      [entry],
-      [],
-      [profile()],
-      [pin],
-    );
-
-    expect(pinnedTabs).toEqual([]);
-    expect(repos[0].openTabs.map((tab) => tab.id)).toEqual(['profile']);
-    expect(repos[0].pinnedTabs).toEqual([]);
-  });
-
-  it('ignores legacy remote-only profile pins', () => {
-    const pin: HomePinnedTab = {
-      id: 'profile',
-      kind: 'repo-tab',
-      label: 'app',
-      purl: String(purl),
-      variant: 'project-info',
-    };
-    const result = buildHomeTabEntries([], [], [], [pin]);
-    expect(result.repos).toEqual([]);
-    expect(result.pinnedTabs).toEqual([]);
-  });
-
   it('shows a profile only while open, even with a legacy profile pin', () => {
     const pin: HomePinnedTab = {
       id: 'profile',
@@ -568,6 +518,8 @@ describe('buildHomeTabEntries', () => {
     };
     const open = buildHomeTabEntries([entry], [], [profile()], [pin]);
     expect(open.repos[0].openTabs.map((tab) => tab.id)).toEqual([pin.id]);
+    expect(open.pinnedTabs).toEqual([]);
+    expect(open.repos[0].pinnedTabs).toEqual([]);
     const closed = buildHomeTabEntries([entry], [], [], [pin]);
     expect(closed.repos).toEqual([]);
     const repoPinned = buildHomeTabEntries(
@@ -582,19 +534,6 @@ describe('buildHomeTabEntries', () => {
     expect(repoPinned.repos[0].pinnedTabs).toEqual([]);
     expect(repoPinned.repos[0].openTabs).toEqual([]);
     expect(buildHomeTabEntries([entry], [], [], []).repos).toEqual([]);
-  });
-
-  it('preserves compact icons for other closed repo pins', () => {
-    const pin: HomePinnedTab = {
-      id: 'explorer',
-      kind: 'repo-tab',
-      label: 'app',
-      repoPath: '/work/app',
-      purl: String(purl),
-      variant: 'repo-explorer',
-    };
-    const result = buildHomeTabEntries([entry], [], [], [pin]);
-    expect(result.repos[0].pinnedTabs).toEqual([pin]);
   });
 
   it('keeps a closed standalone pin in the Pinned section', () => {

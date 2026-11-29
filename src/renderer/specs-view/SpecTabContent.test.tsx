@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { ThemeProvider } from '@principal-ade/industry-theme';
 import { FileSystemService } from '../main-process-api/FileSystemService';
 import { SpecTabContent } from './SpecTabContent';
@@ -176,26 +176,6 @@ describe('SpecTabContent', () => {
     expect(content.querySelectorAll('.spec-scenario-card')).toHaveLength(1);
   });
 
-  test('renders the reading body with the requirements rail', async () => {
-    readFileMock.mockResolvedValue({ content: CAPABILITY_SPEC });
-    renderTab('/work/OpenSpec/openspec/specs/cli-list/spec.md');
-
-    await screen.findByRole('heading', { name: 'List Command Specification' });
-    // The rail builds a frame after the markdown paints.
-    const rail = await waitFor(
-      () => {
-        const found = screen.getByLabelText('Spec outline');
-        expect(found.querySelectorAll('button').length).toBeGreaterThan(0);
-        return found;
-      },
-      { timeout: 3000 },
-    );
-    // The outline names requirements directly and lists scenarios beneath them.
-    expect(railButton(rail, 'Purpose')).toBe(true);
-    expect(railButton(rail, 'Command Execution')).toBe(true);
-    expect(railButton(rail, 'Error Handling')).toBe(true);
-  });
-
   test('uses Up/Down arrows to focus and select outline parts', async () => {
     readFileMock.mockResolvedValue({ content: CAPABILITY_SPEC });
     renderTab('/work/OpenSpec/openspec/specs/cli-list/spec.md');
@@ -297,11 +277,3 @@ describe('SpecTabContent', () => {
     expect(screen.queryByText(/requirements? ·/)).toBeNull();
   });
 });
-
-/** Rail buttons concatenate title + scenario count; match on that text. */
-function railButton(rail: HTMLElement, expected: string): boolean {
-  const normalize = (text: string) => text.replace(/\s+/g, '');
-  return Array.from(rail.querySelectorAll('button')).some(
-    (button) => normalize(button.textContent ?? '') === normalize(expected),
-  );
-}

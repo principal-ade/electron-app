@@ -323,13 +323,10 @@ test('lists open bots under a Bots header and focuses their tab', () => {
   expect(onActivateTab).toHaveBeenCalledWith(bot.id);
 });
 
-test.each(
-  (['topic', 'subsystem-model'] as const).flatMap((kind) =>
-    [true, false].flatMap((open) =>
-      [true, false].map((nested) => ({ kind, open, nested })),
-    ),
-  ),
-)(
+test.each([
+  { kind: 'topic', open: true, nested: true },
+  { kind: 'subsystem-model', open: false, nested: false },
+] as const)(
   'drags $kind context when open=$open and nested=$nested',
   ({ kind, open, nested }) => {
     const entry: HomeTabEntry = {

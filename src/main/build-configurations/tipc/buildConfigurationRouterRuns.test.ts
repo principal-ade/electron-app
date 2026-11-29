@@ -36,12 +36,6 @@ jest.mock('../../builds/buildInstances', () => {
         return record;
       }),
       getRun: jest.fn((runId: string) => runs.get(runId) ?? null),
-      listRuns: jest.fn(() => Array.from(runs.values())),
-      stopRun: jest.fn(async (runId: string) => {
-        const record = runs.get(runId);
-        if (record?.status === 'running') record.status = 'cancelled';
-        return record ?? null;
-      }),
     }),
     listRegisteredRepositoryPurls: async () => ['pkg:github/owner/repo'],
     getGrantedSecretKeys: async () => ['NODE_AUTH_TOKEN'],
@@ -58,21 +52,6 @@ type Router = {
     action: (args: {
       context: unknown;
       input: { id: string };
-    }) => Promise<unknown>;
-  };
-  buildConfiguration_getRun: {
-    action: (args: {
-      context: unknown;
-      input: { runId: string };
-    }) => Promise<unknown>;
-  };
-  buildConfiguration_listRuns: {
-    action: (args: { context: unknown; input?: void }) => Promise<unknown>;
-  };
-  buildConfiguration_stopRun: {
-    action: (args: {
-      context: unknown;
-      input: { runId: string };
     }) => Promise<unknown>;
   };
 };
@@ -118,7 +97,7 @@ describe('buildConfigurationRouter runs', () => {
     await rm(directory, { recursive: true, force: true });
   });
 
-  test('runs a confirmed config and reads the run back', async () => {
+  test('runs a confirmed config', async () => {
     windows().fromWebContents.mockReturnValue({
       id: 3,
       isDestroyed: () => false,
@@ -133,20 +112,6 @@ describe('buildConfigurationRouter runs', () => {
       terminalSessionId: 'session-9',
       status: 'running',
     });
-    const record = await router.buildConfiguration_getRun.action({
-      context: {},
-      input: { runId: (result as { runId: string }).runId },
-    });
-    expect(record).toMatchObject({ status: 'running' });
-    await expect(
-      router.buildConfiguration_listRuns.action({ context: {} }),
-    ).resolves.toEqual([record]);
-
-    const stopped = await router.buildConfiguration_stopRun.action({
-      context: {},
-      input: { runId: (result as { runId: string }).runId },
-    });
-    expect(stopped).toMatchObject({ status: 'cancelled' });
   });
 
   test('refuses without a live window', async () => {

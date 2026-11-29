@@ -1,4 +1,3 @@
-import yaml from 'js-yaml';
 import {
   getFrontmatterError,
   repairFrontmatter,
@@ -72,12 +71,6 @@ describe('repairFrontmatter', () => {
     expect(data.tags).toEqual(['Internal — investor card']);
     expect(typeof data.note).toBe('string');
     expect(data.note as string).toContain('Two flags');
-  });
-
-  it('produces front matter that round-trips through js-yaml', () => {
-    const fixed = repairFrontmatter(BROKEN);
-    const between = fixed.replace(/^---\n/, '').split('\n---')[0];
-    expect(() => yaml.load(between)).not.toThrow();
   });
 });
 

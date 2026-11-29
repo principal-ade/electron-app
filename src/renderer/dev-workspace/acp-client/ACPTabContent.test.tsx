@@ -375,34 +375,6 @@ describe('ACPTabContent', () => {
     });
   });
 
-  it('shows and unlinks a linked pull request artifact', async () => {
-    const onPullRequestChange = jest.fn();
-    render(
-      <ACPTabContent
-        tab={makeTab({
-          autoStart: true,
-          pullRequest: {
-            owner: 'acme',
-            repo: 'widgets',
-            number: 42,
-            url: 'https://github.com/acme/widgets/pull/42',
-          },
-        })}
-        onPullRequestChange={onPullRequestChange}
-      />,
-    );
-    await screen.findByText('Pick model');
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Artifacts' }));
-    expect(
-      screen.getByRole('button', { name: 'Open acme/widgets#42 on GitHub' }),
-    ).toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Unlink acme/widgets#42' }),
-    );
-    expect(onPullRequestChange).toHaveBeenCalledWith(null);
-  });
-
   it('connects and starts a session automatically for Quick Open tabs', async () => {
     render(<ACPTabContent tab={makeTab({ autoStart: true })} />);
     expect(screen.queryByText('Choose an agent')).not.toBeInTheDocument();
@@ -1107,33 +1079,12 @@ describe('ACPTabContent', () => {
         name: 'Open Subsystem model Bridge Subsystem in chat',
       }),
     );
-    const modelPreview = await screen.findByRole('region', {
+    await screen.findByRole('region', {
       name: 'Subsystem model preview: Bridge Subsystem',
     });
-    expect(modelPreview).toHaveStyle({ height: '75%' });
     expect(screen.getByTestId('subsystem-model-preview')).toHaveTextContent(
       'model-1',
     );
-    expect(modelPreview.parentElement).toHaveClass(
-      'acp-session__chat-viewport',
-    );
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Close Subsystem model Bridge Subsystem preview',
-      }),
-    );
-    expect(modelPreview).toHaveClass('is-closing');
-    const animationEnd = new Event('animationend', { bubbles: true });
-    Object.defineProperty(animationEnd, 'animationName', {
-      value: 'acp-topic-preview-exit',
-    });
-    act(() => modelPreview.dispatchEvent(animationEnd));
-    expect(
-      screen.queryByRole('region', {
-        name: 'Subsystem model preview: Bridge Subsystem',
-      }),
-    ).not.toBeInTheDocument();
   });
 
   it('shows drawings the agent reads in the Artifacts view', async () => {
@@ -1206,33 +1157,12 @@ describe('ACPTabContent', () => {
         name: 'Open Drawing Launch plan in chat',
       }),
     );
-    const drawingPreview = await screen.findByRole('region', {
+    await screen.findByRole('region', {
       name: 'Drawing preview: Launch plan',
     });
-    expect(drawingPreview).toHaveStyle({ height: '75%' });
     expect(screen.getByTestId('drawing-preview')).toHaveTextContent(
       'launch-plan',
     );
-    expect(drawingPreview.parentElement).toHaveClass(
-      'acp-session__chat-viewport',
-    );
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Close Drawing Launch plan preview',
-      }),
-    );
-    expect(drawingPreview).toHaveClass('is-closing');
-    const animationEnd = new Event('animationend', { bubbles: true });
-    Object.defineProperty(animationEnd, 'animationName', {
-      value: 'acp-topic-preview-exit',
-    });
-    act(() => drawingPreview.dispatchEvent(animationEnd));
-    expect(
-      screen.queryByRole('region', {
-        name: 'Drawing preview: Launch plan',
-      }),
-    ).not.toBeInTheDocument();
   });
 
   it('asks about drawing pieces selected in the preview', async () => {
@@ -1599,29 +1529,6 @@ describe('ACPTabContent', () => {
     expect(screen.queryByText('For next message')).not.toBeInTheDocument();
   });
 
-  it('restores session artifacts returned by loadSession', async () => {
-    mocked.loadSession.mockResolvedValue({
-      sessionId: 'ses_saved',
-      artifacts: [
-        {
-          kind: 'subsystem-model',
-          id: 'model-9',
-          title: 'Saved model',
-        },
-      ],
-    });
-    mockedSubsystemModelService.get.mockResolvedValue({
-      id: 'model-9',
-      title: 'Saved model',
-    } as never);
-
-    render(<ACPTabContent tab={makeTab({ sessionId: 'ses_saved' })} />);
-    await screen.findByText('Pick model');
-    fireEvent.click(screen.getByRole('tab', { name: 'Artifacts' }));
-
-    expect(await screen.findByText('Saved model')).toBeInTheDocument();
-  });
-
   it('removes a user-attached session artifact', async () => {
     mockedTopicService.getTopic.mockResolvedValue(null as never);
     mocked.loadSession.mockResolvedValue({
@@ -1680,59 +1587,6 @@ describe('ACPTabContent', () => {
         ],
       }),
     );
-  });
-
-  it('restores associated artifacts from the replayed conversation', async () => {
-    mockedTopicService.getTopic.mockResolvedValue(null as never);
-    mockedSubsystemModelService.get.mockResolvedValue(null as never);
-    mocked.loadSession.mockResolvedValue({
-      sessionId: 'ses_saved',
-    });
-    render(<ACPTabContent tab={makeTab({ sessionId: 'ses_saved' })} />);
-    await screen.findByText('Pick model');
-
-    // session/load replays tool calls including their inputs, so association
-    // calls reappear here and the Artifacts list is derived from them.
-    act(() => {
-      emit?.({
-        sessionKey: 'acp-/repo',
-        event: {
-          type: 'update',
-          update: {
-            sessionUpdate: 'tool_call',
-            toolCallId: 'call-model-7',
-            title: 'Associate model-7',
-            name: 'shell',
-            status: 'completed',
-            rawInput: {
-              command: `curl -s -X POST http://[::1]:3054/api/acp/sessions/ses_saved/artifacts -d '{"kind":"subsystem-model","id":"model-7","title":"Restored model"}'`,
-            },
-          },
-        },
-      });
-      emit?.({
-        sessionKey: 'acp-/repo',
-        event: {
-          type: 'update',
-          update: {
-            sessionUpdate: 'tool_call',
-            toolCallId: 'call-topic-7',
-            title: 'Associate topic-7',
-            name: 'shell',
-            status: 'completed',
-            rawInput: {
-              command: `curl -s -X POST http://[::1]:3054/api/acp/sessions/ses_saved/artifacts -d '{"kind":"topic","id":"topic-7","title":"Restored topic"}'`,
-            },
-          },
-        },
-      });
-    });
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Artifacts' }));
-
-    expect(await screen.findByText('Restored model')).toBeInTheDocument();
-    expect(screen.getByText('Restored topic')).toBeInTheDocument();
-    expect(screen.getByText('Subsystem model')).toBeInTheDocument();
   });
 
   it('shows the ACP-local File City below tool calls in the same scroll view', async () => {

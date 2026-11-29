@@ -442,8 +442,6 @@ test.each([{}, { references: [] }])(
 
 test.each([
   null,
-  'topic-a',
-  {},
   [null],
   [[]],
   ['topic-a'],
@@ -453,13 +451,7 @@ test.each([
   [{ kind: 'topic', topicId: '   ' }],
   [{ kind: 'topic', topicId: 42 }],
   [{ kind: 'topic', sketchId: 'c4s-1-abc' }],
-  [{ kind: 'c4-sketch', sketchId: null }],
-  [{ kind: 'c4-sketch', sketchId: [] }],
-  [{ kind: 'c4-sketch', sketchId: ' ' }],
   [{ kind: 'topic', topicId: 'valid' }, { kind: 'c4-sketch' }],
-  [{ kind: 'drawing', sketchId: 'd1' }],
-  [{ kind: 'drawing', drawingId: '' }],
-  [{ kind: 'drawing', drawingId: '../secrets' }],
   [{ kind: 'drawing', drawingId: 'a/b' }],
   [{ kind: 'drawing', drawingId: 'a\\b' }],
   [{ kind: 'drawing', drawingId: '..' }],

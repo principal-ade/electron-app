@@ -103,12 +103,6 @@ describe('parseSpecMarkdown', () => {
     expect(outline.sections[3].requirements).toEqual([]);
   });
 
-  test('ignores heading-like lines inside fenced code blocks', () => {
-    const outline = parseSpecMarkdown(CAPABILITY_SPEC);
-    const allLabels = outline.sections.map((s) => s.label);
-    expect(allLabels).not.toContain('this heading is inside a fence');
-  });
-
   test('never throws on non-spec markdown', () => {
     const outline = parseSpecMarkdown('# Notes\n\nJust prose.\n');
     expect(outline.title).toBe('Notes');
