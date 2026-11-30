@@ -16,7 +16,12 @@ import type {
   TopicChangeEvent,
   UpdateTopicInput,
 } from '../../shared/main-process-api-interfaces/TopicAPI';
-import type { GetTopicsInput } from '../../shared/tipc/topicRouterTypes';
+import type {
+  GetTopicsInput,
+  SharedTopicDetail,
+  SharedTopicListResult,
+  SharedTopicResult,
+} from '../../shared/tipc/topicRouterTypes';
 import { topicClient } from '../tipc/topicClient';
 
 export type { Topic };
@@ -49,6 +54,22 @@ export class TopicService {
 
   static async getTopic(id: string): Promise<Topic | null> {
     return topicClient.getTopic({ id });
+  }
+
+  /**
+   * Topics shared privately with the GitHub organizations the user belongs
+   * to. Read-only; failures (no GitHub login, service unreachable) come back
+   * as `{ ok: false, message }` rather than a rejection.
+   */
+  static async listShared(): Promise<SharedTopicResult<SharedTopicListResult>> {
+    return topicClient.listShared();
+  }
+
+  /** One shared topic with its images inlined, for read-only display. */
+  static async fetchShared(
+    id: string,
+  ): Promise<SharedTopicResult<SharedTopicDetail>> {
+    return topicClient.fetchShared({ id });
   }
 
   static async createTopic(input: CreateTopicInput): Promise<Topic> {

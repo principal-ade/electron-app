@@ -27,7 +27,10 @@ function isAcpArtifactKind(
   value: unknown,
 ): value is AcpArtifactAssociation['kind'] {
   return (
-    value === 'topic' || value === 'subsystem-model' || value === 'drawing'
+    value === 'topic' ||
+    value === 'shared-topic' ||
+    value === 'subsystem-model' ||
+    value === 'drawing'
   );
 }
 

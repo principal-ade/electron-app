@@ -34,6 +34,7 @@ import type {
   SpecTab,
   TopicsHomeTab,
   LocalTopicTab,
+  SharedTopicTab,
   DrawingTab,
   SkillTab,
   SubsystemModelTab,
@@ -73,6 +74,7 @@ export type WorkspaceTab =
   | TerminalTab
   | TopicsHomeTab
   | LocalTopicTab
+  | SharedTopicTab
   | MarkdownDocTab
   | SourceFileTab
   | MediaTab
@@ -126,6 +128,8 @@ export interface WorkspaceTabsContextValue {
   // Topics / docs
   /** Open a `local-topic-<topicId>` tab (an on-disk topic). */
   openLocalTopic: (topicId: string, title?: string) => void;
+  /** Open a read-only `shared-topic-<topicId>` tab (a topic someone shared). */
+  openSharedTopic: (topicId: string, title?: string) => void;
   /** Open a `markdown-doc-<filePath>` tab. */
   openMarkdownDoc: (filePath: string, repositoryPath?: string) => void;
   /** Open a `spec-<filePath>` tab (an OpenSpec spec file). */
@@ -291,9 +295,7 @@ function useWorkspaceTabsValue(): WorkspaceTabsContextValue {
               ...current.filter((tab) => !restoredIds.has(tab.id)),
             ];
           });
-          setActiveTabId(
-            (current) => current ?? restored.activeTabId ?? null,
-          );
+          setActiveTabId((current) => current ?? restored.activeTabId ?? null);
         }
       })
       .catch((error) => {
@@ -395,6 +397,24 @@ function useWorkspaceTabsValue(): WorkspaceTabsContextValue {
             topicId,
             title,
           }) as LocalTopicTab,
+      );
+    },
+    [openTab],
+  );
+
+  const openSharedTopic = useCallback(
+    (topicId: string, title?: string) => {
+      openTab(
+        `shared-topic-${topicId}`,
+        () =>
+          ({
+            id: `shared-topic-${topicId}`,
+            label: title || 'Shared topic',
+            contentType: 'shared-topic',
+            closable: true,
+            topicId,
+            title,
+          }) as SharedTopicTab,
       );
     },
     [openTab],
@@ -908,6 +928,7 @@ function useWorkspaceTabsValue(): WorkspaceTabsContextValue {
       setActiveTabId,
       renameTab,
       openLocalTopic,
+      openSharedTopic,
       openMarkdownDoc,
       openSpec,
       openSourceFile,
@@ -933,6 +954,7 @@ function useWorkspaceTabsValue(): WorkspaceTabsContextValue {
       activeTabId,
       renameTab,
       openLocalTopic,
+      openSharedTopic,
       openMarkdownDoc,
       openSpec,
       openSourceFile,

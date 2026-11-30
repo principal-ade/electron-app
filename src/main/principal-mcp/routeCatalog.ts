@@ -168,6 +168,30 @@ export const bridgeRouteCatalog: BridgeRouteGroup[] = [
         errors: unknownTopic,
       },
       {
+        method: 'GET',
+        path: '/api/shared-topics/:id',
+        summary:
+          'Read a topic someone else shared with one of the user\u2019s GitHub organizations. Read-only.',
+        parameters: {
+          id: 'Shared topic id, as shown in the Shared list or a share link.',
+        },
+        response:
+          '{ success: true, readOnly: true, topic, org: string | null, orgName: string | null, publishedBy: string | null, publishedByName: string | null, expiresAt: string | null }',
+        errors: {
+          '401':
+            'No usable GitHub login on this computer; the user should run `gh auth login`.',
+          '404':
+            'Not found: it may have expired, or it belongs to an organization the user is not in.',
+          '410': 'The shared topic has expired; its author can share it again.',
+          '502': 'The topic sharing service could not be reached.',
+        },
+        notes: [
+          'The app fetches it from the topic-share service with the user\u2019s GitHub token; the caller never needs the token.',
+          'Not in the local topic store: the id does not work with /api/topics/:id, and it cannot be edited.',
+          'Image bytes are omitted; topic.assets lists image ids only.',
+        ],
+      },
+      {
         method: 'PATCH',
         path: '/api/topics/:id',
         summary:

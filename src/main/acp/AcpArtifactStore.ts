@@ -30,6 +30,7 @@ function isArtifact(value: unknown): value is AcpArtifactAssociation {
   const artifact = value as Record<string, unknown>;
   if (
     artifact.kind !== 'topic' &&
+    artifact.kind !== 'shared-topic' &&
     artifact.kind !== 'subsystem-model' &&
     artifact.kind !== 'drawing'
   ) {

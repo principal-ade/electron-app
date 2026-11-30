@@ -103,6 +103,17 @@ export interface LocalTopicTab extends BaseTab {
   title?: string;
 }
 
+/**
+ * A read-only tab for a topic shared through the topic-share service (usually
+ * private to one of the user's GitHub organizations). The body fetches it by
+ * id; nothing is stored locally.
+ */
+export interface SharedTopicTab extends BaseTab {
+  contentType: 'shared-topic';
+  topicId: string;
+  title?: string;
+}
+
 // ---------------------------------------------------------------------------
 // Projects surface tab types
 //

@@ -24,6 +24,8 @@ import type { RepositorySelectedPayload } from './repositorySelected';
 export const PORTAL_INTENTS = {
   /** Open a topic as a tab. */
   topicOpen: 'topic:open',
+  /** Open a topic shared by someone else as a read-only tab. */
+  sharedTopicOpen: 'shared-topic:open',
   /** Open a markdown document as a tab. */
   docOpen: 'doc:open',
   /** Open a repository profile tab. */
@@ -90,6 +92,20 @@ export function emitTopicOpen(
 ): void {
   events.emit<TopicOpenPayload>({
     type: PORTAL_INTENTS.topicOpen,
+    source,
+    timestamp: Date.now(),
+    payload,
+  });
+}
+
+/** Emit a {@link PORTAL_INTENTS.sharedTopicOpen} intent. */
+export function emitSharedTopicOpen(
+  events: PanelEventEmitter,
+  source: string,
+  payload: TopicOpenPayload,
+): void {
+  events.emit<TopicOpenPayload>({
+    type: PORTAL_INTENTS.sharedTopicOpen,
     source,
     timestamp: Date.now(),
     payload,

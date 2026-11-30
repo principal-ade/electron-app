@@ -27,6 +27,10 @@ import {
 } from './topicRevision';
 import { broadcastTopicEvent } from './tipc/topicRouter';
 import { getWindowForTopicActivation } from '../window/modernWindowManager';
+import {
+  SharedTopicsError,
+  sharedTopicsService,
+} from '../services/SharedTopicsService';
 
 const DESCRIPTION_PREVIEW_MAX = 200;
 
@@ -273,6 +277,39 @@ export function registerTopicRoutes(
     } catch (err) {
       console.error('[topicRoutes] read failed', err);
       res.status(500).json({ success: false, error: 'failed to read topic' });
+    }
+  });
+
+  // A topic someone else shared through the topic-share service, read with
+  // the user's GitHub token so an agent on this machine never handles the
+  // token. Read-only and text-only: image bytes are left out. Lets a shared
+  // topic be handed to an agent the same way a local one is.
+  app.get('/api/shared-topics/:id', async (req: Request, res: Response) => {
+    const id = String(req.params.id);
+    try {
+      const detail = await sharedTopicsService.fetch(id, {
+        inlineImages: false,
+      });
+      res.json({ success: true, readOnly: true, ...detail });
+    } catch (err) {
+      if (err instanceof SharedTopicsError) {
+        const status =
+          err.code === 'NO_GITHUB_TOKEN' || err.code === 'TOKEN_REJECTED'
+            ? 401
+            : err.code === 'NOT_FOUND'
+              ? 404
+              : err.code === 'EXPIRED'
+                ? 410
+                : 502;
+        res
+          .status(status)
+          .json({ success: false, code: err.code, error: err.message });
+        return;
+      }
+      console.error('[topicRoutes] shared read failed', err);
+      res
+        .status(500)
+        .json({ success: false, error: 'failed to read shared topic' });
     }
   });
 

@@ -10,6 +10,10 @@ import { tipc } from '@egoist/tipc/main';
 import { BrowserWindow } from 'electron';
 import type { DraftTopic as Topic } from '@principal-ai/subsystems-core/node';
 import { TopicRegistryService } from '../../stores/TopicRegistryService';
+import {
+  SharedTopicsError,
+  sharedTopicsService,
+} from '../../services/SharedTopicsService';
 import { topicRevision } from '../topicRevision';
 import { TopicAPIEvent } from '../../../shared/main-process-api-interfaces/TopicAPI';
 import type {
@@ -19,6 +23,7 @@ import type {
   GetTopicInput,
   GetTopicsInput,
   LinkSessionInput,
+  SharedTopicResult,
   UpdateTopicInputArgs,
 } from '../../../shared/tipc/topicRouterTypes';
 import type { SessionLinkedEvent } from '../../../shared/main-process-api-interfaces/TopicAPI';
@@ -40,6 +45,25 @@ export function broadcastTopicEvent(
   });
 }
 
+/** Run a shared-topic call and carry any failure across IPC as data. */
+async function sharedResult<T>(
+  run: () => Promise<T>,
+): Promise<SharedTopicResult<T>> {
+  try {
+    return { ok: true, value: await run() };
+  } catch (error) {
+    if (error instanceof SharedTopicsError) {
+      return { ok: false, code: error.code, message: error.message };
+    }
+    console.error('[topicRouter] shared topic call failed:', error);
+    return {
+      ok: false,
+      code: 'UNEXPECTED',
+      message: 'Something went wrong reading shared topics.',
+    };
+  }
+}
+
 export const topicRouter = {
   // ===========================================================================
   // Queries
@@ -55,6 +79,18 @@ export const topicRouter = {
     .input<GetTopicInput>()
     .action(async ({ input }) => {
       return registryService.getTopic(input.id);
+    }),
+
+  // Topics shared privately with the user's GitHub organizations, read from
+  // the topic-share service with the user's GitHub token. Read-only.
+  topic_listShared: t.procedure.action(async () => {
+    return sharedResult(() => sharedTopicsService.list());
+  }),
+
+  topic_fetchShared: t.procedure
+    .input<GetTopicInput>()
+    .action(async ({ input }) => {
+      return sharedResult(() => sharedTopicsService.fetch(input.id));
     }),
 
   // Absolute on-disk path of the topic's JSON in the file-per-topic store.

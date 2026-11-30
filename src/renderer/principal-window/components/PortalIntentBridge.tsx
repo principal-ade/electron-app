@@ -52,6 +52,10 @@ export const PortalIntentBridge: React.FC = () => {
       ws.openLocalTopic(p.topicId, p.title);
     };
 
+    const handleSharedTopicOpen = (event: { payload: TopicOpenPayload }) => {
+      ws.openSharedTopic(event.payload.topicId, event.payload.title);
+    };
+
     const handleSubsystemModelOpen = (event: {
       payload: SubsystemModelOpenPayload;
     }) => {
@@ -103,6 +107,7 @@ export const PortalIntentBridge: React.FC = () => {
     };
 
     events.on(PORTAL_INTENTS.topicOpen, handleTopicOpen);
+    events.on(PORTAL_INTENTS.sharedTopicOpen, handleSharedTopicOpen);
     events.on(PORTAL_INTENTS.subsystemModelOpen, handleSubsystemModelOpen);
     events.on(PORTAL_INTENTS.repositorySelected, handleRepositorySelected);
     events.on(
@@ -121,6 +126,7 @@ export const PortalIntentBridge: React.FC = () => {
     events.on(PORTAL_INTENTS.ownerSelected, handleOwnerSelected);
     return () => {
       events.off(PORTAL_INTENTS.topicOpen, handleTopicOpen);
+      events.off(PORTAL_INTENTS.sharedTopicOpen, handleSharedTopicOpen);
       events.off(PORTAL_INTENTS.subsystemModelOpen, handleSubsystemModelOpen);
       events.off(PORTAL_INTENTS.repositorySelected, handleRepositorySelected);
       events.off(

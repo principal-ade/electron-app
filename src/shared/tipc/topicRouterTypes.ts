@@ -41,6 +41,65 @@ export interface GetTopicsInput {
   refresh?: boolean;
 }
 
+/** One topic shared privately with a GitHub organization the user belongs to. */
+export interface SharedTopicSummary {
+  id: string;
+  title: string;
+  /** GitHub organization (lowercase login) the topic is private to. */
+  org: string;
+  /** GitHub login of the person who shared it. */
+  publishedBy: string | null;
+  updatedAt: string;
+  /** ISO 8601; null when kept indefinitely. */
+  expiresAt: string | null;
+}
+
+/** How to present a GitHub organization or person: display name and avatar. */
+export interface SharedTopicOrgProfile {
+  /** Lowercase login. */
+  login: string;
+  /** Display name; falls back to the login when the account has none. */
+  name: string;
+  avatarUrl: string;
+}
+
+export interface SharedTopicListResult {
+  /** The organizations that were searched. */
+  orgs: string[];
+  topics: SharedTopicSummary[];
+  /** Profiles of the organizations that have topics, keyed by lowercase login. */
+  orgProfiles: Record<string, SharedTopicOrgProfile>;
+  /** Profiles of the people who shared those topics, keyed by lowercase login. */
+  people: Record<string, SharedTopicOrgProfile>;
+}
+
+/**
+ * A shared topic fetched for reading. `topic.assets` carry inline base64
+ * `data` (fetched in main with the user's token), so the renderer resolves
+ * `asset://` links without needing the token.
+ */
+export interface SharedTopicDetail {
+  topic: Topic;
+  /** Organization it is private to; null when public. */
+  org: string | null;
+  /** That organization's display name; null when public. */
+  orgName: string | null;
+  /** GitHub login of the person who shared it. */
+  publishedBy: string | null;
+  /** That person's display name; the login when they have not set one. */
+  publishedByName: string | null;
+  expiresAt: string | null;
+}
+
+/**
+ * Result envelope for shared-topic calls. Errors cross IPC as data so the
+ * renderer can show the reason (no GitHub login, expired, not a member…)
+ * instead of a generic rejected promise.
+ */
+export type SharedTopicResult<T> =
+  | { ok: true; value: T }
+  | { ok: false; code: string; message: string };
+
 export interface UpdateTopicInputArgs {
   id: string;
   updates: UpdateTopicInput;
@@ -111,6 +170,18 @@ export type TopicRouterType = Record<
       context: ActionContext;
       input: GetTopicInput;
     }) => Promise<Topic | null>;
+  };
+  topic_listShared: {
+    action: (args: {
+      context: ActionContext;
+      input?: void;
+    }) => Promise<SharedTopicResult<SharedTopicListResult>>;
+  };
+  topic_fetchShared: {
+    action: (args: {
+      context: ActionContext;
+      input: GetTopicInput;
+    }) => Promise<SharedTopicResult<SharedTopicDetail>>;
   };
   topic_createTopic: {
     action: (args: {

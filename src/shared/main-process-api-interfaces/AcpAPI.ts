@@ -300,7 +300,15 @@ export interface AcpActiveSessionSummary {
 }
 
 /** App artifact kinds an ACP agent can associate with its session. */
-export type AcpArtifactKind = 'topic' | 'subsystem-model' | 'drawing';
+/**
+ * `shared-topic` is a topic someone else shared through the topic-share
+ * service; its id is not in the local topic store.
+ */
+export type AcpArtifactKind =
+  | 'topic'
+  | 'shared-topic'
+  | 'subsystem-model'
+  | 'drawing';
 
 /**
  * An artifact associated with an ACP session, either by the agent (a tool call

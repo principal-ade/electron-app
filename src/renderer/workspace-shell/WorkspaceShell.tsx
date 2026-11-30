@@ -111,6 +111,7 @@ import type { ProjectFilter } from '../panels/ProjectsList';
 import { HomeLeftPanel } from '../panels/home-panel';
 import { useUserAboutInfo } from '../panels/home-panel/useUserAboutInfo';
 import { LocalTopicTabContent } from '../topics-view/LocalTopicTabContent';
+import { SharedTopicTabContent } from '../topics-view/SharedTopicTabContent';
 import {
   renderProjectsTabContent,
   renderProjectsTabIcon,
@@ -152,7 +153,7 @@ import {
 } from '../principal-window/PortalTabsContext';
 import { usePortalEvents } from '../principal-window/PortalEventContext';
 import { DocumentService } from '../services/DocumentService';
-import type { LocalTopicTab } from '../events/portalTabs';
+import type { LocalTopicTab, SharedTopicTab } from '../events/portalTabs';
 import {
   PORTAL_INTENTS,
   type TerminalNewPayload,
@@ -624,6 +625,7 @@ const WorkspaceShellInner: React.FC<WorkspaceShellInnerProps> = ({
         case 'topics-home':
           return <TopicsIcon size={14} />;
         case 'local-topic':
+        case 'shared-topic':
           return <TopicsIcon size={14} />;
         case 'spec':
           return <ScrollText size={14} />;
@@ -711,6 +713,17 @@ const WorkspaceShellInner: React.FC<WorkspaceShellInnerProps> = ({
                 openDrawing({ drawingId, name, path })
               }
               onDetach={() => void detachTabToWindow(topicTab.id)}
+            />
+          );
+        }
+        case 'shared-topic': {
+          const sharedTab = tab as SharedTopicTab;
+          return (
+            <SharedTopicTabContent
+              key={sharedTab.id}
+              topicId={sharedTab.topicId}
+              title={sharedTab.title}
+              events={eventsRef.current}
             />
           );
         }
@@ -1226,7 +1239,8 @@ const WorkspaceShellInner: React.FC<WorkspaceShellInnerProps> = ({
   // a repo payload, or undefined when the terminal isn't rooted in a registered
   // clone.
   const resolveActiveTerminalRepoPayload = useCallback(():
-    RepositorySelectedPayload | undefined => {
+    | RepositorySelectedPayload
+    | undefined => {
     if (!activeTabDirectory) return undefined;
     try {
       return resolveRepoPayloadForDirectory(activeTabDirectory);

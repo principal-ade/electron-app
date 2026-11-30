@@ -17,6 +17,9 @@ import type {
   GetTopicsInput,
   LinkSessionInput,
   LinkSessionResult,
+  SharedTopicDetail,
+  SharedTopicListResult,
+  SharedTopicResult,
   Topic,
   TopicRouterType,
   UpdateTopicInputArgs,
@@ -30,6 +33,12 @@ import {
 export interface TopicClient {
   getTopics: (input?: GetTopicsInput) => Promise<Topic[]>;
   getTopic: (input: GetTopicInput) => Promise<Topic | null>;
+  /** Topics shared privately with the user's GitHub organizations. */
+  listShared: () => Promise<SharedTopicResult<SharedTopicListResult>>;
+  /** One shared topic, images inlined, for read-only display. */
+  fetchShared: (
+    input: GetTopicInput,
+  ) => Promise<SharedTopicResult<SharedTopicDetail>>;
   createTopic: (input: CreateTopicInput) => Promise<Topic>;
   updateTopic: (input: UpdateTopicInputArgs) => Promise<Topic>;
   /** Append text to the bottom of a topic's markdown description. */
@@ -74,6 +83,10 @@ export interface TopicClient {
 interface TipcTopicClient {
   topic_getTopics: (input: GetTopicsInput) => Promise<Topic[]>;
   topic_getTopic: (input: GetTopicInput) => Promise<Topic | null>;
+  topic_listShared: () => Promise<SharedTopicResult<SharedTopicListResult>>;
+  topic_fetchShared: (
+    input: GetTopicInput,
+  ) => Promise<SharedTopicResult<SharedTopicDetail>>;
   topic_createTopic: (input: CreateTopicInput) => Promise<Topic>;
   topic_updateTopic: (input: UpdateTopicInputArgs) => Promise<Topic>;
   topic_appendDescription: (input: AppendDescriptionInput) => Promise<Topic>;
@@ -98,6 +111,8 @@ function getTipcClient(): TipcTopicClient {
 export const topicClient: TopicClient = {
   getTopics: (input = {}) => getTipcClient().topic_getTopics(input),
   getTopic: (input) => getTipcClient().topic_getTopic(input),
+  listShared: () => getTipcClient().topic_listShared(),
+  fetchShared: (input) => getTipcClient().topic_fetchShared(input),
   createTopic: (input) => getTipcClient().topic_createTopic(input),
   updateTopic: (input) => getTipcClient().topic_updateTopic(input),
   appendDescription: (input) => getTipcClient().topic_appendDescription(input),

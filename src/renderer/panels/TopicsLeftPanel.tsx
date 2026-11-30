@@ -10,6 +10,10 @@
  * Topics are read from the local store, so there's no sign-in state. The list
  * live-refreshes on any
  * `TopicService.onTopicChange` event.
+ *
+ * A "Local / Shared" switch swaps the list for `SharedTopicsList`: topics other
+ * people shared privately with one of the user's GitHub organizations, read
+ * from the topic-share service and opened read-only.
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -19,6 +23,7 @@ import { TopicsIcon } from '../components/TopicsIcon';
 import type { DraftTopic as Topic } from '@principal-ai/subsystems-core/node';
 import type { PanelEventEmitter } from '@principal-ade/panel-framework-core';
 import { NewTopicModal } from '../components/NewTopicModal';
+import { SharedTopicsList } from './SharedTopicsList';
 import { TopicService } from '../main-process-api/TopicService';
 import { useDelayedLoading } from '../hooks/useDelayedLoading';
 import { emitTopicOpen } from '../events/portalIntents';
@@ -62,6 +67,10 @@ export const TopicsLeftPanel: React.FC<{ events: PanelEventEmitter }> = ({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [isNewTopicOpen, setIsNewTopicOpen] = useState(false);
+  // Which list is showing: topics on this computer, or topics shared with the
+  // user's GitHub organizations. `sharedRefreshKey` refetches the shared list.
+  const [scope, setScope] = useState<'local' | 'shared'>('local');
+  const [sharedRefreshKey, setSharedRefreshKey] = useState(0);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -285,7 +294,11 @@ export const TopicsLeftPanel: React.FC<{ events: PanelEventEmitter }> = ({
           <Plus size={14} />
         </button>
         <button
-          onClick={() => void load()}
+          onClick={() =>
+            scope === 'shared'
+              ? setSharedRefreshKey((key) => key + 1)
+              : void load()
+          }
           title="Refresh"
           style={{
             display: 'flex',
@@ -300,6 +313,57 @@ export const TopicsLeftPanel: React.FC<{ events: PanelEventEmitter }> = ({
         >
           <RefreshCw size={14} />
         </button>
+      </div>
+
+      {/* Local / Shared switch */}
+      <div
+        role="tablist"
+        aria-label="Which topics to show"
+        style={{
+          display: 'flex',
+          flexShrink: 0,
+          borderBottom: `1px solid ${theme.colors.border}`,
+        }}
+      >
+        {(
+          [
+            ['local', 'Local', 'Topics on this computer'],
+            [
+              'shared',
+              'Shared',
+              'Topics shared with your GitHub organizations',
+            ],
+          ] as const
+        ).map(([value, label, hint]) => {
+          const selected = scope === value;
+          return (
+            <button
+              key={value}
+              role="tab"
+              aria-selected={selected}
+              title={hint}
+              onClick={() => setScope(value)}
+              style={{
+                flex: 1,
+                height: 36,
+                background: 'transparent',
+                border: 'none',
+                borderBottom: `2px solid ${
+                  selected ? theme.colors.primary : 'transparent'
+                }`,
+                color: selected
+                  ? theme.colors.text
+                  : theme.colors.textSecondary,
+                fontFamily: theme.fonts.body,
+                fontSize: theme.fontSizes[1],
+                fontWeight: selected ? 600 : 400,
+                cursor: 'pointer',
+              }}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Text search */}
@@ -366,7 +430,18 @@ export const TopicsLeftPanel: React.FC<{ events: PanelEventEmitter }> = ({
       </div>
 
       {/* List */}
-      <div style={{ flex: 1, overflow: 'auto' }}>{renderList()}</div>
+      <div style={{ flex: 1, overflow: 'auto' }}>
+        {scope === 'shared' ? (
+          <SharedTopicsList
+            events={events}
+            query={query}
+            activeTabId={activeTabId}
+            refreshKey={sharedRefreshKey}
+          />
+        ) : (
+          renderList()
+        )}
+      </div>
 
       <NewTopicModal
         isOpen={isNewTopicOpen}

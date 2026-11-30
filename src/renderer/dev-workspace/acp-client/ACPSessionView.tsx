@@ -284,7 +284,7 @@ function isPrincipalMcpToolCall(
   );
 }
 
-type AcpArtifactKind = 'topic' | 'subsystem-model' | 'drawing';
+type AcpArtifactKind = 'topic' | 'shared-topic' | 'subsystem-model' | 'drawing';
 
 interface AcpArtifact {
   kind: AcpArtifactKind;
@@ -387,9 +387,10 @@ function artifactAssociationFromInput(
   // Tool inputs arrive JSON-stringified, so a shell `curl -d '{"kind":…}'`
   // body shows up with escaped quotes. Normalize before extracting fields.
   const normalized = haystack.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-  const kindMatch = /"kind"\s*:\s*"(topic|subsystem-model|drawing)"/i.exec(
-    normalized,
-  );
+  const kindMatch =
+    /"kind"\s*:\s*"(topic|shared-topic|subsystem-model|drawing)"/i.exec(
+      normalized,
+    );
   const idMatch = /(?:^|[^A-Za-z0-9_])"id"\s*:\s*"([^"]+)"/.exec(normalized);
   if (!kindMatch?.[1] || !idMatch?.[1]) return undefined;
   const kind = kindMatch[1].toLowerCase() as AcpArtifactKind;
@@ -485,6 +486,8 @@ function artifactKindLabel(kind: AcpArtifactKind): string {
   switch (kind) {
     case 'topic':
       return 'Topic';
+    case 'shared-topic':
+      return 'Shared topic';
     case 'subsystem-model':
       return 'Subsystem model';
     case 'drawing':
@@ -746,25 +749,32 @@ function ACPToolCallsPanel({
                 span.setStatus({ code: SpanStatusCode.OK });
                 return topic?.title;
               })
-            : artifact.kind === 'drawing'
-              ? getDrawingSummary(artifact.id).then((drawing) => {
-                  span.setAttribute('acp.artifact.found', Boolean(drawing));
-                  span.setAttribute(
-                    'acp.artifact.title_present',
-                    Boolean(drawing?.name),
-                  );
+            : artifact.kind === 'shared-topic'
+              ? // Not in the local store. The drag or association carries
+                // the title, so there is nothing to look up.
+                Promise.resolve(artifact.title).then((title) => {
                   span.setStatus({ code: SpanStatusCode.OK });
-                  return drawing?.name;
+                  return title;
                 })
-              : SubsystemModelService.get(artifact.id).then((model) => {
-                  span.setAttribute('acp.artifact.found', Boolean(model));
-                  span.setAttribute(
-                    'acp.artifact.title_present',
-                    Boolean(model?.title),
-                  );
-                  span.setStatus({ code: SpanStatusCode.OK });
-                  return model?.title;
-                });
+              : artifact.kind === 'drawing'
+                ? getDrawingSummary(artifact.id).then((drawing) => {
+                    span.setAttribute('acp.artifact.found', Boolean(drawing));
+                    span.setAttribute(
+                      'acp.artifact.title_present',
+                      Boolean(drawing?.name),
+                    );
+                    span.setStatus({ code: SpanStatusCode.OK });
+                    return drawing?.name;
+                  })
+                : SubsystemModelService.get(artifact.id).then((model) => {
+                    span.setAttribute('acp.artifact.found', Boolean(model));
+                    span.setAttribute(
+                      'acp.artifact.title_present',
+                      Boolean(model?.title),
+                    );
+                    span.setStatus({ code: SpanStatusCode.OK });
+                    return model?.title;
+                  });
         lookup = lookup
           .catch((error: unknown) => {
             span.setAttribute(
@@ -1036,7 +1046,7 @@ function ACPToolCallsPanel({
                             : `Open ${artifactKindLabel(kind)} ${title} in chat`
                         }
                       >
-                        {kind === 'topic' ? (
+                        {kind === 'topic' || kind === 'shared-topic' ? (
                           <TopicsIcon size={16} strokeWidth={1.5} />
                         ) : kind === 'drawing' ? (
                           <PenTool size={16} strokeWidth={1.5} />
@@ -2095,6 +2105,10 @@ export function ACPSessionView({
   } | null>(null);
   const selectedTopicId =
     selectedArtifact?.kind === 'topic' ? selectedArtifact.id : null;
+  // A shared topic previews through the same pane, but is fetched from the
+  // sharing service and is read-only (no quoting into the local topic).
+  const selectedSharedTopicId =
+    selectedArtifact?.kind === 'shared-topic' ? selectedArtifact.id : null;
 
   // Shared by the side-panel File City and the expanded activity map.
   const {
@@ -2190,7 +2204,7 @@ export function ACPSessionView({
   );
 
   useEffect(() => {
-    if (!selectedTopicId) {
+    if (!selectedTopicId && !selectedSharedTopicId) {
       setSelectedTopic(null);
       setTopicPreviewError(false);
       return undefined;
@@ -2199,7 +2213,12 @@ export function ACPSessionView({
     let cancelled = false;
     setTopicPreviewError(false);
     setTopicPreviewLoading(true);
-    void TopicService.getTopic(selectedTopicId)
+    const load = selectedSharedTopicId
+      ? TopicService.fetchShared(selectedSharedTopicId).then((result) =>
+          result.ok ? result.value.topic : null,
+        )
+      : TopicService.getTopic(selectedTopicId as string);
+    void load
       .then((topic) => {
         if (cancelled) return;
         if (topic) {
@@ -2217,7 +2236,7 @@ export function ACPSessionView({
     return () => {
       cancelled = true;
     };
-  }, [selectedTopicId]);
+  }, [selectedTopicId, selectedSharedTopicId]);
 
   // Follow the live edge only while the reader is already there. Scrolling up
   // releases the follower instead of yanking the viewport back on the next
@@ -2658,7 +2677,8 @@ export function ACPSessionView({
       }
       role="region"
       aria-label={`${artifactKindLabel(selectedArtifact.kind)} preview: ${
-        selectedArtifact.kind === 'topic'
+        selectedArtifact.kind === 'topic' ||
+        selectedArtifact.kind === 'shared-topic'
           ? (selectedTopic?.title ?? selectedArtifact.title)
           : selectedArtifact.title
       }`}
@@ -2666,7 +2686,8 @@ export function ACPSessionView({
     >
       <div
         className={`acp-session__topic-preview-content${
-          selectedArtifact.kind === 'topic'
+          selectedArtifact.kind === 'topic' ||
+          selectedArtifact.kind === 'shared-topic'
             ? ''
             : ' acp-session__topic-preview-content--graph'
         }`}
@@ -3165,7 +3186,8 @@ export function ACPSessionView({
                       className="acp-session__staged-artifact"
                       key={acpArtifactKey(artifact)}
                     >
-                      {artifact.kind === 'topic' ? (
+                      {artifact.kind === 'topic' ||
+                      artifact.kind === 'shared-topic' ? (
                         <TopicsIcon size={13} strokeWidth={1.5} />
                       ) : artifact.kind === 'drawing' ? (
                         <PenTool size={13} strokeWidth={1.5} />

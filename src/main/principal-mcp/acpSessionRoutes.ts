@@ -14,7 +14,12 @@ const tracer = getTracer('principal-ade-acp-mcp');
 const MAX_PROMPT_LENGTH = 20_000;
 const MAX_ARTIFACT_ID_LENGTH = 200;
 const MAX_ARTIFACT_TITLE_LENGTH = 300;
-const ARTIFACT_KINDS = ['topic', 'subsystem-model', 'drawing'] as const;
+const ARTIFACT_KINDS = [
+  'topic',
+  'shared-topic',
+  'subsystem-model',
+  'drawing',
+] as const;
 
 export interface AcpSessionRouteDependencies {
   getRepositoryDirectories(): Promise<string[]>;
