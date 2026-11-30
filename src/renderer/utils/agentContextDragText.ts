@@ -21,3 +21,18 @@ export function agentContextDragText(
   const url = `${getPrincipalBridgeUrl()}/api/${route}/${encodeURIComponent(id)}`;
   return `Use ${kind} "${title || `Untitled ${kind}`}" (id: ${id}) as context — fetch via:\ncurl -s ${shellQuote(url)}`;
 }
+
+/**
+ * Context prompt for something shared through the topic-share service. The
+ * bridge fetches it with the user's GitHub token, so the agent only needs the
+ * local URL. Read-only: the id is not in the local store.
+ */
+export function sharedContextDragText(
+  kind: 'topic' | 'subsystem model',
+  id: string,
+  title: string,
+): string {
+  const route = kind === 'topic' ? 'shared-topics' : 'shared-subsystem-models';
+  const url = `${getPrincipalBridgeUrl()}/api/${route}/${encodeURIComponent(id)}`;
+  return `Use shared ${kind} "${title || `Untitled ${kind}`}" (id: ${id}, read-only) as context — fetch via:\ncurl -s ${shellQuote(url)}`;
+}

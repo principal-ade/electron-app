@@ -17,6 +17,7 @@ const MAX_ARTIFACT_TITLE_LENGTH = 300;
 const ARTIFACT_KINDS = [
   'topic',
   'shared-topic',
+  'shared-subsystem-model',
   'subsystem-model',
   'drawing',
 ] as const;

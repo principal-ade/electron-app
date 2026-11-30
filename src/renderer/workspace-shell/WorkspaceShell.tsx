@@ -112,6 +112,7 @@ import { HomeLeftPanel } from '../panels/home-panel';
 import { useUserAboutInfo } from '../panels/home-panel/useUserAboutInfo';
 import { LocalTopicTabContent } from '../topics-view/LocalTopicTabContent';
 import { SharedTopicTabContent } from '../topics-view/SharedTopicTabContent';
+import { SharedSubsystemModelTabContent } from '../subsystem-models/SharedSubsystemModelTabContent';
 import {
   renderProjectsTabContent,
   renderProjectsTabIcon,
@@ -138,6 +139,7 @@ import type {
   FeedTab,
   DrawingTab,
   SubsystemModelTab,
+  SharedSubsystemModelTab,
   SkillTab,
   LocalhostBrowserTab,
   OpenBotChatTab,
@@ -634,6 +636,7 @@ const WorkspaceShellInner: React.FC<WorkspaceShellInnerProps> = ({
         case 'skill':
           return <ToolCase size={14} />;
         case 'subsystem-model':
+        case 'shared-subsystem-model':
           return <Network size={14} />;
         case 'c4-sketch':
           return <PencilRuler size={14} />;
@@ -748,6 +751,15 @@ const WorkspaceShellInner: React.FC<WorkspaceShellInnerProps> = ({
               path={drawingTab.path}
               name={drawingTab.name}
               events={eventsRef.current}
+            />
+          );
+        }
+        case 'shared-subsystem-model': {
+          const sharedModelTab = tab as SharedSubsystemModelTab;
+          return (
+            <SharedSubsystemModelTabContent
+              key={sharedModelTab.id}
+              modelId={sharedModelTab.modelId}
             />
           );
         }

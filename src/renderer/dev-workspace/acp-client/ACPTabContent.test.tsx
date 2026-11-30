@@ -224,6 +224,18 @@ jest.mock('./ACPDrawingPreview', () => ({
     ),
 }));
 
+// The shared-model preview renders the real graph; stub it like the local one.
+jest.mock('../../subsystem-models/SharedSubsystemModelTabContent', () => ({
+  SharedSubsystemModelTabContent: ({ modelId }: { modelId: string }) =>
+    jest
+      .requireActual<typeof React>('react')
+      .createElement(
+        'div',
+        { 'data-testid': 'shared-subsystem-model-preview' },
+        modelId,
+      ),
+}));
+
 jest.mock('../../subsystem-models/SubsystemModelTabContent', () => ({
   SubsystemModelTabContent: ({
     modelId,
@@ -764,9 +776,7 @@ describe('ACPTabContent', () => {
       screen.queryByRole('button', { name: 'Thinking' }),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Close activity map' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Close activity map' }));
     expect(
       screen.getByRole('button', { name: 'Thinking' }),
     ).toBeInTheDocument();

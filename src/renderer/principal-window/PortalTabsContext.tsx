@@ -35,6 +35,7 @@ import type {
   TopicsHomeTab,
   LocalTopicTab,
   SharedTopicTab,
+  SharedSubsystemModelTab,
   DrawingTab,
   SkillTab,
   SubsystemModelTab,
@@ -75,6 +76,7 @@ export type WorkspaceTab =
   | TopicsHomeTab
   | LocalTopicTab
   | SharedTopicTab
+  | SharedSubsystemModelTab
   | MarkdownDocTab
   | SourceFileTab
   | MediaTab
@@ -130,6 +132,8 @@ export interface WorkspaceTabsContextValue {
   openLocalTopic: (topicId: string, title?: string) => void;
   /** Open a read-only `shared-topic-<topicId>` tab (a topic someone shared). */
   openSharedTopic: (topicId: string, title?: string) => void;
+  /** Open a read-only `shared-subsystem-model-<modelId>` tab. */
+  openSharedSubsystemModel: (modelId: string, title: string) => void;
   /** Open a `markdown-doc-<filePath>` tab. */
   openMarkdownDoc: (filePath: string, repositoryPath?: string) => void;
   /** Open a `spec-<filePath>` tab (an OpenSpec spec file). */
@@ -415,6 +419,23 @@ function useWorkspaceTabsValue(): WorkspaceTabsContextValue {
             topicId,
             title,
           }) as SharedTopicTab,
+      );
+    },
+    [openTab],
+  );
+
+  const openSharedSubsystemModel = useCallback(
+    (modelId: string, title: string) => {
+      openTab(
+        `shared-subsystem-model-${modelId}`,
+        () =>
+          ({
+            id: `shared-subsystem-model-${modelId}`,
+            label: title || 'Shared model',
+            contentType: 'shared-subsystem-model',
+            closable: true,
+            modelId,
+          }) as SharedSubsystemModelTab,
       );
     },
     [openTab],
@@ -929,6 +950,7 @@ function useWorkspaceTabsValue(): WorkspaceTabsContextValue {
       renameTab,
       openLocalTopic,
       openSharedTopic,
+      openSharedSubsystemModel,
       openMarkdownDoc,
       openSpec,
       openSourceFile,
@@ -955,6 +977,7 @@ function useWorkspaceTabsValue(): WorkspaceTabsContextValue {
       renameTab,
       openLocalTopic,
       openSharedTopic,
+      openSharedSubsystemModel,
       openMarkdownDoc,
       openSpec,
       openSourceFile,

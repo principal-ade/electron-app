@@ -31,6 +31,7 @@ function isArtifact(value: unknown): value is AcpArtifactAssociation {
   if (
     artifact.kind !== 'topic' &&
     artifact.kind !== 'shared-topic' &&
+    artifact.kind !== 'shared-subsystem-model' &&
     artifact.kind !== 'subsystem-model' &&
     artifact.kind !== 'drawing'
   ) {

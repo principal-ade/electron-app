@@ -8,6 +8,11 @@ import { emitSubsystemModelOpen } from '../events/portalIntents';
 import { useDelayedLoading } from '../hooks/useDelayedLoading';
 import { agentContextDragText } from '../utils/agentContextDragText';
 import { setAcpArtifactDragData } from '../utils/acpArtifactDrag';
+import {
+  LocalSharedSwitch,
+  type LocalSharedScope,
+} from '../panels/LocalSharedSwitch';
+import { SharedSubsystemModelsList } from './SharedSubsystemModelsList';
 
 interface SubsystemModelsLeftPanelProps {
   events: PanelEventEmitter;
@@ -41,6 +46,10 @@ export const SubsystemModelsLeftPanel: React.FC<
   const [error, setError] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  // Which list is showing: models on this computer, or models shared with
+  // the user's GitHub organizations.
+  const [scope, setScope] = useState<LocalSharedScope>('local');
+  const [sharedRefreshKey, setSharedRefreshKey] = useState(0);
 
   const loadModels = useCallback(async () => {
     setLoading(true);
@@ -236,7 +245,11 @@ export const SubsystemModelsLeftPanel: React.FC<
         </span>
         <button
           type="button"
-          onClick={() => void loadModels()}
+          onClick={() =>
+            scope === 'shared'
+              ? setSharedRefreshKey((key) => key + 1)
+              : void loadModels()
+          }
           title="Refresh"
           aria-label="Refresh subsystem models"
           style={{
@@ -253,6 +266,12 @@ export const SubsystemModelsLeftPanel: React.FC<
           <RefreshCw size={14} />
         </button>
       </div>
+
+      <LocalSharedSwitch
+        scope={scope}
+        onChange={setScope}
+        label="Subsystem models"
+      />
 
       {/* Text filter */}
       <div
@@ -320,7 +339,16 @@ export const SubsystemModelsLeftPanel: React.FC<
 
       {/* List */}
       <div style={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
-        {renderList()}
+        {scope === 'shared' ? (
+          <SharedSubsystemModelsList
+            events={events}
+            query={query}
+            activeTabId={activeTabId}
+            refreshKey={sharedRefreshKey}
+          />
+        ) : (
+          renderList()
+        )}
       </div>
     </div>
   );

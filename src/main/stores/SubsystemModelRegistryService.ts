@@ -18,6 +18,21 @@ interface SubsystemModelIndex {
 
 const MODEL_ID_PATTERN = /^sg-\d+-[a-z0-9]+$/;
 
+/**
+ * Validate an untrusted model document (from disk or from a share) the same
+ * way a stored model is validated. Returns null when it is not a well-formed
+ * subsystem model.
+ */
+export function parseSubsystemModelDocument(
+  value: unknown,
+): SubsystemModelHydrated | null {
+  if (!isSubsystemModelDocument(value)) return null;
+  if (!value.components.every(isComponent)) return null;
+  if (value.trails && !value.trails.every(isTrail)) return null;
+  if (validateSubsystemModelCrossField(value).length > 0) return null;
+  return value as SubsystemModelHydrated;
+}
+
 function subsystemModelsDirectory(): string {
   const home = process.env.PRINCIPAL_SUBSYSTEM_MODELS_HOME?.trim() || homedir();
   return join(home, '.principal', 'subsystem-models');
@@ -117,13 +132,8 @@ export class SubsystemModelRegistryService {
     try {
       const raw = await fs.readFile(join(this.directory, `${id}.json`), 'utf8');
       const value: unknown = JSON.parse(raw);
-      if (!isSubsystemModelDocument(value)) return null;
-      if (!value.components.every(isComponent)) return null;
-      if (value.trails && !value.trails.every(isTrail)) return null;
-      if (validateSubsystemModelCrossField(value).length > 0) return null;
-
-      const record = value as SubsystemModelHydrated;
-      return record.id === id ? record : null;
+      const record = parseSubsystemModelDocument(value);
+      return record?.id === id ? record : null;
     } catch {
       return null;
     }

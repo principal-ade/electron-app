@@ -17,24 +17,12 @@ import { TopicService } from '../main-process-api/TopicService';
 import { useMarkdownLinkHandler } from '../hooks/useMarkdownLinkHandler';
 import { useRepoPurlResolver } from '../hooks/useRepoPurlResolver';
 import { repoDisplayNameFromPurl } from '../../shared/topics/repoPurl';
+import { sharedTopicExpiryLabel } from '../utils/sharedExpiryLabel';
 
 const ASSET_SCHEME = 'asset://';
 // Let purl doc links (`pkg:…#path`) survive href sanitising so they reach the
 // link handler instead of being stripped.
 const PURL_LINK_PROTOCOLS = ['pkg'];
-
-/** "Expires in N days" / "Kept indefinitely", from an ISO timestamp. */
-export function sharedTopicExpiryLabel(
-  expiresAt: string | null,
-  now: number = Date.now(),
-): string {
-  if (!expiresAt) return 'Kept indefinitely';
-  const ms = Date.parse(expiresAt) - now;
-  if (!Number.isFinite(ms)) return '';
-  if (ms <= 0) return 'Expired';
-  const days = Math.ceil(ms / 86_400_000);
-  return days <= 1 ? 'Expires within a day' : `Expires in ${days} days`;
-}
 
 type State =
   | { status: 'loading' }

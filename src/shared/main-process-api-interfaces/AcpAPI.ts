@@ -301,12 +301,13 @@ export interface AcpActiveSessionSummary {
 
 /** App artifact kinds an ACP agent can associate with its session. */
 /**
- * `shared-topic` is a topic someone else shared through the topic-share
- * service; its id is not in the local topic store.
+ * `shared-topic` and `shared-subsystem-model` are things someone else shared
+ * through the topic-share service; their ids are not in the local stores.
  */
 export type AcpArtifactKind =
   | 'topic'
   | 'shared-topic'
+  | 'shared-subsystem-model'
   | 'subsystem-model'
   | 'drawing';
 

@@ -47,6 +47,8 @@ export const PORTAL_INTENTS = {
   terminalNew: 'terminal:new',
   /** Open a local subsystem model in a workspace tab. */
   subsystemModelOpen: 'subsystem-model:open',
+  /** Open a subsystem model shared by someone else as a read-only tab. */
+  sharedSubsystemModelOpen: 'shared-subsystem-model:open',
 } as const;
 
 export type PortalIntentName =
@@ -72,6 +74,20 @@ export function emitSubsystemModelOpen(
 ): void {
   events.emit<SubsystemModelOpenPayload>({
     type: PORTAL_INTENTS.subsystemModelOpen,
+    source,
+    timestamp: Date.now(),
+    payload,
+  });
+}
+
+/** Emit a {@link PORTAL_INTENTS.sharedSubsystemModelOpen} intent. */
+export function emitSharedSubsystemModelOpen(
+  events: PanelEventEmitter,
+  source: string,
+  payload: SubsystemModelOpenPayload,
+): void {
+  events.emit<SubsystemModelOpenPayload>({
+    type: PORTAL_INTENTS.sharedSubsystemModelOpen,
     source,
     timestamp: Date.now(),
     payload,

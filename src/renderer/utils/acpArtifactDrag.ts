@@ -29,6 +29,7 @@ function isAcpArtifactKind(
   return (
     value === 'topic' ||
     value === 'shared-topic' ||
+    value === 'shared-subsystem-model' ||
     value === 'subsystem-model' ||
     value === 'drawing'
   );

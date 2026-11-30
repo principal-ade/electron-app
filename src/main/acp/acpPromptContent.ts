@@ -25,6 +25,8 @@ function artifactKindLabel(kind: AcpArtifactAssociation['kind']): string {
       return 'topic';
     case 'shared-topic':
       return 'shared topic';
+    case 'shared-subsystem-model':
+      return 'shared subsystem model';
     case 'subsystem-model':
       return 'subsystem model';
     case 'drawing':
@@ -45,6 +47,8 @@ export function artifactUri(artifact: AcpArtifactAssociation): string {
       return `${getPrincipalBridgeUrl()}/api/topics/${encodeURIComponent(artifact.id)}`;
     case 'shared-topic':
       return `${getPrincipalBridgeUrl()}/api/shared-topics/${encodeURIComponent(artifact.id)}`;
+    case 'shared-subsystem-model':
+      return `${getPrincipalBridgeUrl()}/api/shared-subsystem-models/${encodeURIComponent(artifact.id)}`;
     case 'subsystem-model':
       return `${getPrincipalBridgeUrl()}/api/subsystem-models/${encodeURIComponent(artifact.id)}`;
     case 'drawing':

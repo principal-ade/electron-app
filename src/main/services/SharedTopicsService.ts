@@ -25,6 +25,24 @@ const ORG_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 /** Display names and avatars change rarely; remember them for an hour. */
 const ORG_PROFILE_TTL_MS = 60 * 60_000;
 
+/** Shares that are a single JSON document: a subsystem model or a C4 sketch. */
+export type SharedDocumentKind = 'model' | 'sketch';
+
+const DOCUMENT_SEGMENT: Record<SharedDocumentKind, string> = {
+  model: 'models',
+  sketch: 'sketches',
+};
+
+/** A shared model or sketch with who shared it and who may read it. */
+export interface SharedDocumentDetail {
+  document: Record<string, unknown>;
+  org: string | null;
+  orgName: string | null;
+  publishedBy: string | null;
+  publishedByName: string | null;
+  expiresAt: string | null;
+}
+
 export type SharedTopicsErrorCode =
   | 'NO_GITHUB_TOKEN'
   | 'TOKEN_REJECTED'
@@ -101,13 +119,60 @@ export class SharedTopicsService {
 
   /** Private topics shared with the GitHub organizations the user belongs to. */
   async list(): Promise<SharedTopicListResult> {
+    return this.listSegment('topics');
+  }
+
+  /** Private subsystem models or C4 sketches shared with the user's organizations. */
+  async listDocuments(
+    kind: SharedDocumentKind,
+  ): Promise<SharedTopicListResult> {
+    return this.listSegment(DOCUMENT_SEGMENT[kind]);
+  }
+
+  /**
+   * One shared subsystem model or C4 sketch, as stored. The caller validates
+   * the document before rendering it.
+   */
+  async fetchDocument(
+    kind: SharedDocumentKind,
+    id: string,
+  ): Promise<SharedDocumentDetail> {
     const token = await this.requireToken();
-    const response = await this.request('/api/topics', token);
+    const response = await this.request(
+      `/api/${DOCUMENT_SEGMENT[kind]}/${encodeURIComponent(id)}`,
+      token,
+    );
     const body = await this.readJson(response);
-    if (!response.ok || !Array.isArray(body.topics)) {
+    const document = body[kind];
+    if (!response.ok || !document || typeof document !== 'object') {
       throw this.errorFor(response.status, body);
     }
-    const topics = body.topics as SharedTopicSummary[];
+    const text = (value: unknown) => (typeof value === 'string' ? value : null);
+    const org = text(body.org);
+    const publishedBy = text(body.publishedBy);
+    const [orgProfile, sharer] = await Promise.all([
+      org ? this.githubProfile('orgs', org, token) : null,
+      publishedBy ? this.githubProfile('users', publishedBy, token) : null,
+    ]);
+    return {
+      document: document as Record<string, unknown>,
+      org,
+      orgName: orgProfile?.name ?? null,
+      publishedBy,
+      publishedByName: sharer?.name ?? null,
+      expiresAt: text(body.expiresAt),
+    };
+  }
+
+  /** List one kind of share; the service answers under the segment's own key. */
+  private async listSegment(segment: string): Promise<SharedTopicListResult> {
+    const token = await this.requireToken();
+    const response = await this.request(`/api/${segment}`, token);
+    const body = await this.readJson(response);
+    if (!response.ok || !Array.isArray(body[segment])) {
+      throw this.errorFor(response.status, body);
+    }
+    const topics = body[segment] as SharedTopicSummary[];
     const distinct = (values: Array<string | null>) => [
       ...new Set(values.filter((v): v is string => Boolean(v))),
     ];
@@ -328,13 +393,13 @@ export class SharedTopicsService {
     if (status === 404) {
       return new SharedTopicsError(
         'NOT_FOUND',
-        'This shared topic was not found. It may have expired, or it belongs to an organization your GitHub login is not in.',
+        'This was not found among what is shared with you. It may have expired, or it belongs to an organization your GitHub login is not in.',
       );
     }
     if (status === 410) {
       return new SharedTopicsError(
         'EXPIRED',
-        'This shared topic has expired. Its author can share it again.',
+        'This share has expired. Its author can share it again.',
       );
     }
     return new SharedTopicsError(

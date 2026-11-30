@@ -1,5 +1,10 @@
 import type { Application, Request, Response } from 'express';
 import { SubsystemModelRegistryService } from '../stores/SubsystemModelRegistryService';
+import { SharedTopicsError } from '../services/SharedTopicsService';
+import {
+  fetchSharedSubsystemModel,
+  sharedErrorStatus,
+} from './sharedSubsystemModels';
 
 export function registerSubsystemModelRoutes(
   app: Application,
@@ -27,4 +32,28 @@ export function registerSubsystemModelRoutes(
       });
     }
   });
+
+  // A model someone else shared through the topic-share service, read with
+  // the user's GitHub token so an agent on this machine never handles it.
+  app.get(
+    '/api/shared-subsystem-models/:id',
+    async (req: Request, res: Response) => {
+      try {
+        const detail = await fetchSharedSubsystemModel(String(req.params.id));
+        res.json({ success: true, readOnly: true, ...detail });
+      } catch (err) {
+        if (err instanceof SharedTopicsError) {
+          res
+            .status(sharedErrorStatus(err))
+            .json({ success: false, code: err.code, error: err.message });
+          return;
+        }
+        console.error('[subsystemModelRoutes] shared read failed', err);
+        res.status(500).json({
+          success: false,
+          error: 'failed to read shared subsystem model',
+        });
+      }
+    },
+  );
 }

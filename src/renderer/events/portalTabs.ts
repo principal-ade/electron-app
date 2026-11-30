@@ -220,6 +220,15 @@ export interface SkillTab extends BaseTab {
 }
 
 /** Read-only subsystem model graph tab. */
+/**
+ * A read-only tab for a subsystem model shared through the topic-share
+ * service. The body fetches it by id; nothing is stored locally.
+ */
+export interface SharedSubsystemModelTab extends BaseTab {
+  contentType: 'shared-subsystem-model';
+  modelId: string;
+}
+
 export interface SubsystemModelTab extends BaseTab {
   contentType: 'subsystem-model';
   modelId: string;

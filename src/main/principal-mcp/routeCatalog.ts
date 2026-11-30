@@ -99,6 +99,31 @@ export const bridgeRouteCatalog: BridgeRouteGroup[] = [
           '500': 'Failed to read subsystem model.',
         },
       },
+      {
+        method: 'GET',
+        path: '/api/shared-subsystem-models/:id',
+        summary:
+          'Read a subsystem model someone else shared with one of the user\u2019s GitHub organizations. Read-only.',
+        parameters: {
+          id: 'Shared model id, as shown in the Shared list or a share link.',
+        },
+        response:
+          '{ success: true, readOnly: true, model, org: string | null, orgName: string | null, publishedBy: string | null, publishedByName: string | null, expiresAt: string | null }',
+        errors: {
+          '401':
+            'No usable GitHub login on this computer; the user should run `gh auth login`.',
+          '404':
+            'Not found: it may have expired, or it belongs to an organization the user is not in.',
+          '410': 'The shared model has expired; its author can share it again.',
+          '502':
+            'The sharing service could not be reached, or the shared model is not valid.',
+        },
+        notes: [
+          'The app fetches it from the topic-share service with the user\u2019s GitHub token; the caller never needs the token.',
+          'Not in the local model store: the id does not work with /api/subsystem-models/:id.',
+          'Source files it refers to are readable only if that repo is cloned and registered locally.',
+        ],
+      },
     ],
   },
   {

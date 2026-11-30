@@ -2,10 +2,15 @@ import { createClient } from '@egoist/tipc/renderer';
 import { ipcInvoke } from './ipcTransport';
 import type {
   GetSubsystemModelInput,
+  SharedSubsystemModelDetail,
   SubsystemModelRouterType,
   SubsystemModelSummary,
 } from '../../shared/tipc/subsystemModelRouterTypes';
 import type { SubsystemModelHydrated } from '@principal-ai/subsystems-core';
+import type {
+  SharedTopicListResult,
+  SharedTopicResult,
+} from '../../shared/tipc/topicRouterTypes';
 
 interface TipcSubsystemModelClient {
   subsystemModel_list: () => Promise<SubsystemModelSummary[]>;
@@ -15,6 +20,12 @@ interface TipcSubsystemModelClient {
   subsystemModel_getFilePath: (
     input: GetSubsystemModelInput,
   ) => Promise<string | null>;
+  subsystemModel_listShared: () => Promise<
+    SharedTopicResult<SharedTopicListResult>
+  >;
+  subsystemModel_fetchShared: (
+    input: GetSubsystemModelInput,
+  ) => Promise<SharedTopicResult<SharedSubsystemModelDetail>>;
 }
 
 let client: TipcSubsystemModelClient | null = null;
@@ -33,4 +44,7 @@ export const subsystemModelClient = {
   get: (input: GetSubsystemModelInput) => getClient().subsystemModel_get(input),
   getFilePath: (input: GetSubsystemModelInput) =>
     getClient().subsystemModel_getFilePath(input),
+  listShared: () => getClient().subsystemModel_listShared(),
+  fetchShared: (input: GetSubsystemModelInput) =>
+    getClient().subsystemModel_fetchShared(input),
 };

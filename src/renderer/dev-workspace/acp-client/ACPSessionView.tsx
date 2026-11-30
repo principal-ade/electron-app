@@ -96,6 +96,7 @@ import {
   dedupeAcpArtifacts,
 } from '../../utils/acpArtifactDrag';
 import { useAcpStepEmphasis } from './subsystemModelEmphasis';
+import { SharedSubsystemModelTabContent } from '../../subsystem-models/SharedSubsystemModelTabContent';
 
 const acpArtifactTracer = getTracer('principal-ade-dev-workspace');
 
@@ -284,7 +285,12 @@ function isPrincipalMcpToolCall(
   );
 }
 
-type AcpArtifactKind = 'topic' | 'shared-topic' | 'subsystem-model' | 'drawing';
+type AcpArtifactKind =
+  | 'topic'
+  | 'shared-topic'
+  | 'shared-subsystem-model'
+  | 'subsystem-model'
+  | 'drawing';
 
 interface AcpArtifact {
   kind: AcpArtifactKind;
@@ -388,7 +394,7 @@ function artifactAssociationFromInput(
   // body shows up with escaped quotes. Normalize before extracting fields.
   const normalized = haystack.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
   const kindMatch =
-    /"kind"\s*:\s*"(topic|shared-topic|subsystem-model|drawing)"/i.exec(
+    /"kind"\s*:\s*"(topic|shared-topic|shared-subsystem-model|subsystem-model|drawing)"/i.exec(
       normalized,
     );
   const idMatch = /(?:^|[^A-Za-z0-9_])"id"\s*:\s*"([^"]+)"/.exec(normalized);
@@ -488,6 +494,8 @@ function artifactKindLabel(kind: AcpArtifactKind): string {
       return 'Topic';
     case 'shared-topic':
       return 'Shared topic';
+    case 'shared-subsystem-model':
+      return 'Shared subsystem model';
     case 'subsystem-model':
       return 'Subsystem model';
     case 'drawing':
@@ -749,7 +757,8 @@ function ACPToolCallsPanel({
                 span.setStatus({ code: SpanStatusCode.OK });
                 return topic?.title;
               })
-            : artifact.kind === 'shared-topic'
+            : artifact.kind === 'shared-topic' ||
+                artifact.kind === 'shared-subsystem-model'
               ? // Not in the local store. The drag or association carries
                 // the title, so there is nothing to look up.
                 Promise.resolve(artifact.title).then((title) => {
@@ -2692,7 +2701,12 @@ export function ACPSessionView({
             : ' acp-session__topic-preview-content--graph'
         }`}
       >
-        {selectedArtifact.kind === 'subsystem-model' ? (
+        {selectedArtifact.kind === 'shared-subsystem-model' ? (
+          <SharedSubsystemModelTabContent
+            modelId={selectedArtifact.id}
+            hideShareStrip
+          />
+        ) : selectedArtifact.kind === 'subsystem-model' ? (
           <SubsystemModelTabContent
             modelId={selectedArtifact.id}
             persistKey={`acp-inline:${selectedArtifact.id}`}
