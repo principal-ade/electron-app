@@ -1,5 +1,6 @@
 import { tipc } from '@egoist/tipc/main';
 import { C4SketchRegistryService } from '../../stores/C4SketchRegistryService';
+import { fetchSharedC4SketchResult } from '../sharedC4Sketches';
 import type { GetC4SketchInput } from '../../../shared/tipc/c4SketchRouterTypes';
 
 const registry = new C4SketchRegistryService();
@@ -15,4 +16,7 @@ export const c4SketchRouter = {
       const sketch = await registry.getSketch(input.id);
       return sketch ? { id: sketch.id, title: sketch.title } : null;
     }),
+  c4Sketch_fetchShared: t.procedure
+    .input<GetC4SketchInput>()
+    .action(({ input }) => fetchSharedC4SketchResult(input.id)),
 };

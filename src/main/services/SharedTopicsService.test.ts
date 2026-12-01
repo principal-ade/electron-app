@@ -226,4 +226,49 @@ describe('SharedTopicsService', () => {
       ),
     ).toBe(true);
   });
+
+  it('resolves a topic’s references against the sharing service', async () => {
+    const { svc, calls } = service({
+      '/api/topics/t1': () =>
+        json({
+          ok: true,
+          org: 'acme',
+          topic: {
+            id: 't1',
+            title: 'One',
+            createdAt: 'c',
+            updatedAt: 'u',
+            subsystemModels: [{ modelId: 'sg-1' }, { modelId: 'sg-gone' }],
+            references: [
+              { kind: 'c4-sketch', sketchId: 'c4s-a-b' },
+              { kind: 'topic', topicId: 't2' },
+              // A topic cannot reference itself, and unknown kinds are ignored.
+              { kind: 'topic', topicId: 't1' },
+              { kind: 'drawing', drawingId: 'd1' },
+            ],
+          },
+        }),
+      '/api/models/sg-1': () => json({ ok: true, model: { title: 'Model' } }),
+      '/api/sketches/c4s-a-b': () =>
+        json({ ok: true, sketch: { title: 'Sketch' } }),
+      '/api/topics/t2': () => json({ ok: true, topic: { title: 'Two' } }),
+    });
+    const detail = await svc.fetch('t1');
+    expect(detail.references).toEqual([
+      { kind: 'model', id: 'sg-1', title: 'Model' },
+      // Not shared with this reader: listed, but with no title to open.
+      { kind: 'model', id: 'sg-gone', title: null },
+      { kind: 'sketch', id: 'c4s-a-b', title: 'Sketch' },
+      { kind: 'topic', id: 't2', title: 'Two' },
+    ]);
+    expect(detail.topic.subsystemModels).toEqual([
+      { modelId: 'sg-1' },
+      { modelId: 'sg-gone' },
+    ]);
+    expect(detail.topic.references).toEqual([
+      { kind: 'c4-sketch', sketchId: 'c4s-a-b' },
+      { kind: 'topic', topicId: 't2' },
+    ]);
+    expect(calls.every((c) => c.authorization === 'Bearer tok')).toBe(true);
+  });
 });

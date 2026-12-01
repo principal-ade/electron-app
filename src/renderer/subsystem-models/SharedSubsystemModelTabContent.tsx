@@ -12,10 +12,9 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTheme } from '@principal-ade/industry-theme';
-import { Lock } from 'lucide-react';
 import type { SharedSubsystemModelDetail } from '../../shared/tipc/subsystemModelRouterTypes';
 import { SubsystemModelService } from '../main-process-api/SubsystemModelService';
-import { sharedTopicExpiryLabel } from '../utils/sharedExpiryLabel';
+import { SharedShareStrip } from '../panels/SharedShareStrip';
 import {
   SubsystemModelGraph,
   type SubsystemModelGraphProps,
@@ -90,9 +89,7 @@ export const SharedSubsystemModelTabContent: React.FC<
     );
   }
 
-  const { model, org, orgName, publishedBy, publishedByName, expiresAt } =
-    state.detail;
-  const orgLabel = orgName ?? org;
+  const { model, ...share } = state.detail;
   return (
     <div
       style={{
@@ -103,46 +100,7 @@ export const SharedSubsystemModelTabContent: React.FC<
         backgroundColor: theme.colors.background,
       }}
     >
-      {hideShareStrip ? null : (
-        <div
-          style={{
-            flexShrink: 0,
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: '4px 12px',
-            padding: '6px 12px',
-            borderBottom: `1px solid ${theme.colors.border}`,
-            fontFamily: theme.fonts.body,
-            fontSize: theme.fontSizes[1],
-            color: theme.colors.textSecondary,
-          }}
-        >
-          <span
-            title={
-              org
-                ? `Only members of the ${orgLabel} GitHub organization (${org}) can read this`
-                : 'Anyone with the link can read this'
-            }
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              padding: '1px 8px',
-              border: `1px solid ${theme.colors.border}`,
-              borderRadius: 999,
-            }}
-          >
-            {org ? <Lock size={11} /> : null}
-            {org ? `Private to ${orgLabel}` : 'Public'}
-          </span>
-          <span>Read-only</span>
-          {publishedBy ? (
-            <span>Shared by {publishedByName ?? `@${publishedBy}`}</span>
-          ) : null}
-          <span>{sharedTopicExpiryLabel(expiresAt)}</span>
-        </div>
-      )}
+      {hideShareStrip ? null : <SharedShareStrip {...share} />}
       <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
         <SubsystemModelGraph
           model={model}

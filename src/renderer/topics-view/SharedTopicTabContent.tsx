@@ -10,9 +10,23 @@
 import React from 'react';
 import { useTheme } from '@principal-ade/industry-theme';
 import { IndustryMarkdownSlide } from 'themed-markdown';
-import { FolderGit2, Lock } from 'lucide-react';
+import {
+  FolderGit2,
+  Lock,
+  MessagesSquare,
+  PencilRuler,
+  Workflow,
+} from 'lucide-react';
 import type { PanelEventEmitter } from '@principal-ade/panel-framework-core';
-import type { SharedTopicDetail } from '../../shared/tipc/topicRouterTypes';
+import type {
+  SharedTopicDetail,
+  SharedTopicReferenceSummary,
+} from '../../shared/tipc/topicRouterTypes';
+import {
+  emitSharedC4SketchOpen,
+  emitSharedSubsystemModelOpen,
+  emitSharedTopicOpen,
+} from '../events/portalIntents';
 import { TopicService } from '../main-process-api/TopicService';
 import { useMarkdownLinkHandler } from '../hooks/useMarkdownLinkHandler';
 import { useRepoPurlResolver } from '../hooks/useRepoPurlResolver';
@@ -23,6 +37,39 @@ const ASSET_SCHEME = 'asset://';
 // Let purl doc links (`pkg:…#path`) survive href sanitising so they reach the
 // link handler instead of being stripped.
 const PURL_LINK_PROTOCOLS = ['pkg'];
+
+const REFERENCE_KIND = {
+  model: { label: 'Subsystem model', Icon: Workflow },
+  sketch: { label: 'C4 sketch', Icon: PencilRuler },
+  topic: { label: 'Topic', Icon: MessagesSquare },
+} as const;
+
+/** Open a referenced share in its own read-only tab. */
+function openReference(
+  events: PanelEventEmitter,
+  ref: SharedTopicReferenceSummary & { title: string },
+): void {
+  const source = 'shared-topic-tab';
+  switch (ref.kind) {
+    case 'model':
+      emitSharedSubsystemModelOpen(events, source, {
+        modelId: ref.id,
+        title: ref.title,
+      });
+      return;
+    case 'sketch':
+      emitSharedC4SketchOpen(events, source, {
+        sketchId: ref.id,
+        title: ref.title,
+      });
+      return;
+    case 'topic':
+      emitSharedTopicOpen(events, source, {
+        topicId: ref.id,
+        title: ref.title,
+      });
+  }
+}
 
 type State =
   | { status: 'loading' }
@@ -103,8 +150,15 @@ export const SharedTopicTabContent: React.FC<{
   if (state.status === 'loading') return centered('Loading shared topic…');
   if (state.status === 'error') return centered(state.message);
 
-  const { topic, org, orgName, publishedBy, publishedByName, expiresAt } =
-    state.detail;
+  const {
+    topic,
+    references,
+    org,
+    orgName,
+    publishedBy,
+    publishedByName,
+    expiresAt,
+  } = state.detail;
   const orgLabel = orgName ?? org;
   const meta = [
     publishedBy ? `Shared by ${publishedByName ?? `@${publishedBy}`}` : null,
@@ -198,6 +252,66 @@ export const SharedTopicTabContent: React.FC<{
                 {repoDisplayNameFromPurl(purl)}
               </span>
             ))}
+          </div>
+        ) : null}
+        {references.length ? (
+          <div
+            aria-label="References"
+            style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}
+          >
+            {references.map((ref) => {
+              const { label, Icon } = REFERENCE_KIND[ref.kind];
+              const title = ref.title;
+              const chip: React.CSSProperties = {
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                maxWidth: 360,
+                padding: '3px 10px',
+                border: `1px solid ${theme.colors.border}`,
+                borderRadius: 6,
+                background: 'transparent',
+                fontFamily: theme.fonts.body,
+                fontSize: theme.fontSizes[1],
+              };
+              const text: React.CSSProperties = {
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              };
+              if (title === null) {
+                return (
+                  <span
+                    key={`${ref.kind}:${ref.id}`}
+                    title={`${label} ${ref.id} was not shared with you, or its share has expired`}
+                    style={{
+                      ...chip,
+                      borderStyle: 'dashed',
+                      color: theme.colors.textMuted,
+                    }}
+                  >
+                    <Icon size={12} style={{ flexShrink: 0 }} />
+                    <span style={text}>{label} not available</span>
+                  </span>
+                );
+              }
+              return (
+                <button
+                  key={`${ref.kind}:${ref.id}`}
+                  type="button"
+                  title={`${label}: ${title}`}
+                  onClick={() => openReference(events, { ...ref, title })}
+                  style={{
+                    ...chip,
+                    cursor: 'pointer',
+                    color: theme.colors.text,
+                  }}
+                >
+                  <Icon size={12} style={{ flexShrink: 0 }} />
+                  <span style={text}>{title}</span>
+                </button>
+              );
+            })}
           </div>
         ) : null}
       </div>

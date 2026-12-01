@@ -10,10 +10,14 @@
 import type {
   SharedTopicDetail,
   SharedTopicListResult,
+  SharedTopicReferenceSummary,
   SharedTopicOrgProfile,
   SharedTopicSummary,
 } from '../../shared/tipc/topicRouterTypes';
-import type { TopicAsset } from '@principal-ai/subsystems-core/node';
+import type {
+  TopicAsset,
+  TopicReference,
+} from '@principal-ai/subsystems-core/node';
 
 const DEFAULT_TOPIC_SHARE_URL = 'https://topic-share.dev-feed.workers.dev';
 const REQUEST_TIMEOUT_MS = 20_000;
@@ -70,7 +74,19 @@ interface WireTopic {
   updatedAt: string;
   createdBy?: { githubId: number; githubLogin: string };
   assets?: Array<{ id: string; mime: string; url?: string; alt?: string }>;
+  subsystemModels?: Array<{ modelId: string; trailIds?: string[] }>;
+  references?: Array<
+    { kind: 'c4-sketch'; sketchId: string } | { kind: 'topic'; topicId: string }
+  >;
 }
+
+/** A shared topic lists at most this many references; the rest are ignored. */
+const MAX_REFERENCES = 50;
+const REFERENCE_SEGMENT: Record<SharedTopicReferenceSummary['kind'], string> = {
+  model: 'models',
+  sketch: 'sketches',
+  topic: 'topics',
+};
 
 export interface SharedTopicsDeps {
   getToken: () => Promise<string | null>;
@@ -280,12 +296,27 @@ export class SharedTopicsService {
     const text = (value: unknown) => (typeof value === 'string' ? value : null);
     const org = text(body.org);
     const publishedBy = text(body.publishedBy);
-    const [orgProfile, sharer] = await Promise.all([
+    const [orgProfile, sharer, references] = await Promise.all([
       org ? this.githubProfile('orgs', org, token) : null,
       publishedBy ? this.githubProfile('users', publishedBy, token) : null,
+      this.resolveReferences(wire, token),
     ]);
+    const subsystemModels = references
+      .filter((ref) => ref.kind === 'model')
+      .map((ref) => ({ modelId: ref.id }));
+    const attached: TopicReference[] = [];
+    for (const ref of references) {
+      if (ref.kind === 'sketch') {
+        attached.push({ kind: 'c4-sketch', sketchId: ref.id });
+      } else if (ref.kind === 'topic') {
+        attached.push({ kind: 'topic', topicId: ref.id });
+      }
+    }
     return {
+      references,
       topic: {
+        ...(subsystemModels.length ? { subsystemModels } : {}),
+        ...(attached.length ? { references: attached } : {}),
         id: wire.id,
         title: wire.title,
         description: wire.description,
@@ -301,6 +332,60 @@ export class SharedTopicsService {
       publishedByName: sharer?.name ?? null,
       expiresAt: text(body.expiresAt),
     };
+  }
+
+  /**
+   * The shares a topic references, each with its title. Ids are looked up on
+   * the sharing service only: a shared topic never opens a local artifact that
+   * happens to have the same id. A target the reader cannot open (not shared,
+   * expired, or private to another organization) comes back with a null title.
+   */
+  private async resolveReferences(
+    wire: WireTopic,
+    token: string,
+  ): Promise<SharedTopicReferenceSummary[]> {
+    const isId = (value: unknown): value is string =>
+      typeof value === 'string' && /^[A-Za-z0-9._-]{1,128}$/.test(value);
+    const wanted: Array<Pick<SharedTopicReferenceSummary, 'kind' | 'id'>> = [];
+    const seen = new Set<string>();
+    const add = (kind: SharedTopicReferenceSummary['kind'], id: unknown) => {
+      if (!isId(id) || seen.has(`${kind}:${id}`)) return;
+      seen.add(`${kind}:${id}`);
+      wanted.push({ kind, id });
+    };
+    for (const ref of Array.isArray(wire.subsystemModels)
+      ? wire.subsystemModels
+      : []) {
+      add('model', ref?.modelId);
+    }
+    for (const ref of Array.isArray(wire.references) ? wire.references : []) {
+      if (ref?.kind === 'c4-sketch') add('sketch', ref.sketchId);
+      else if (ref?.kind === 'topic' && ref.topicId !== wire.id) {
+        add('topic', ref.topicId);
+      }
+    }
+    return Promise.all(
+      wanted.slice(0, MAX_REFERENCES).map(async ({ kind, id }) => {
+        let title: string | null = null;
+        try {
+          const response = await this.request(
+            `/api/${REFERENCE_SEGMENT[kind]}/${encodeURIComponent(id)}`,
+            token,
+          );
+          if (response.ok) {
+            const body = await this.readJson(response);
+            const target = body[kind] as { title?: unknown } | undefined;
+            title =
+              typeof target?.title === 'string' && target.title.trim()
+                ? target.title
+                : id;
+          }
+        } catch {
+          // Unreachable for this one reference: show it as unavailable.
+        }
+        return { kind, id, title };
+      }),
+    );
   }
 
   /**

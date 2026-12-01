@@ -113,6 +113,7 @@ import { useUserAboutInfo } from '../panels/home-panel/useUserAboutInfo';
 import { LocalTopicTabContent } from '../topics-view/LocalTopicTabContent';
 import { SharedTopicTabContent } from '../topics-view/SharedTopicTabContent';
 import { SharedSubsystemModelTabContent } from '../subsystem-models/SharedSubsystemModelTabContent';
+import { SharedC4SketchTabContent } from '../c4-sketches/SharedC4SketchTabContent';
 import {
   renderProjectsTabContent,
   renderProjectsTabIcon,
@@ -774,6 +775,10 @@ const WorkspaceShellInner: React.FC<WorkspaceShellInnerProps> = ({
         }
         case 'c4-sketch':
           return <C4SketchTabContent key={tab.id} sketchId={tab.sketchId} />;
+        case 'shared-c4-sketch':
+          return (
+            <SharedC4SketchTabContent key={tab.id} sketchId={tab.sketchId} />
+          );
         case 'build-configuration': {
           const buildTab = tab as BuildConfigurationTabModel;
           return (

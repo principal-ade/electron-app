@@ -49,6 +49,8 @@ export const PORTAL_INTENTS = {
   subsystemModelOpen: 'subsystem-model:open',
   /** Open a subsystem model shared by someone else as a read-only tab. */
   sharedSubsystemModelOpen: 'shared-subsystem-model:open',
+  /** Open a C4 sketch shared by someone else as a read-only tab. */
+  sharedC4SketchOpen: 'shared-c4-sketch:open',
 } as const;
 
 export type PortalIntentName =
@@ -88,6 +90,26 @@ export function emitSharedSubsystemModelOpen(
 ): void {
   events.emit<SubsystemModelOpenPayload>({
     type: PORTAL_INTENTS.sharedSubsystemModelOpen,
+    source,
+    timestamp: Date.now(),
+    payload,
+  });
+}
+
+/** Payload for {@link PORTAL_INTENTS.sharedC4SketchOpen}. */
+export interface SharedC4SketchOpenPayload {
+  sketchId: string;
+  title: string;
+}
+
+/** Emit a {@link PORTAL_INTENTS.sharedC4SketchOpen} intent. */
+export function emitSharedC4SketchOpen(
+  events: PanelEventEmitter,
+  source: string,
+  payload: SharedC4SketchOpenPayload,
+): void {
+  events.emit<SharedC4SketchOpenPayload>({
+    type: PORTAL_INTENTS.sharedC4SketchOpen,
     source,
     timestamp: Date.now(),
     payload,

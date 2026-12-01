@@ -35,6 +35,7 @@ import type {
   TopicsHomeTab,
   LocalTopicTab,
   SharedTopicTab,
+  SharedC4SketchTab,
   SharedSubsystemModelTab,
   DrawingTab,
   SkillTab,
@@ -77,6 +78,7 @@ export type WorkspaceTab =
   | LocalTopicTab
   | SharedTopicTab
   | SharedSubsystemModelTab
+  | SharedC4SketchTab
   | MarkdownDocTab
   | SourceFileTab
   | MediaTab
@@ -134,6 +136,8 @@ export interface WorkspaceTabsContextValue {
   openSharedTopic: (topicId: string, title?: string) => void;
   /** Open a read-only `shared-subsystem-model-<modelId>` tab. */
   openSharedSubsystemModel: (modelId: string, title: string) => void;
+  /** Open a C4 sketch shared through the topic-share service, read-only. */
+  openSharedC4Sketch: (sketchId: string, title: string) => void;
   /** Open a `markdown-doc-<filePath>` tab. */
   openMarkdownDoc: (filePath: string, repositoryPath?: string) => void;
   /** Open a `spec-<filePath>` tab (an OpenSpec spec file). */
@@ -436,6 +440,23 @@ function useWorkspaceTabsValue(): WorkspaceTabsContextValue {
             closable: true,
             modelId,
           }) as SharedSubsystemModelTab,
+      );
+    },
+    [openTab],
+  );
+
+  const openSharedC4Sketch = useCallback(
+    (sketchId: string, title: string) => {
+      openTab(
+        `shared-c4-sketch-${sketchId}`,
+        () =>
+          ({
+            id: `shared-c4-sketch-${sketchId}`,
+            label: title || 'Shared sketch',
+            contentType: 'shared-c4-sketch',
+            closable: true,
+            sketchId,
+          }) as SharedC4SketchTab,
       );
     },
     [openTab],
@@ -951,6 +972,7 @@ function useWorkspaceTabsValue(): WorkspaceTabsContextValue {
       openLocalTopic,
       openSharedTopic,
       openSharedSubsystemModel,
+      openSharedC4Sketch,
       openMarkdownDoc,
       openSpec,
       openSourceFile,
@@ -978,6 +1000,7 @@ function useWorkspaceTabsValue(): WorkspaceTabsContextValue {
       openLocalTopic,
       openSharedTopic,
       openSharedSubsystemModel,
+      openSharedC4Sketch,
       openMarkdownDoc,
       openSpec,
       openSourceFile,

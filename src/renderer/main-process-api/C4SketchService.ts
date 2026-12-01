@@ -5,13 +5,18 @@ import type {
   C4SketchRouterType,
   C4SketchSummary,
   GetC4SketchInput,
+  SharedC4SketchDetail,
 } from '../../shared/tipc/c4SketchRouterTypes';
+import type { SharedTopicResult } from '../../shared/tipc/topicRouterTypes';
 
 interface C4SketchClient {
   c4Sketch_get: (input: GetC4SketchInput) => Promise<C4Sketch | null>;
   c4Sketch_getSummary: (
     input: GetC4SketchInput,
   ) => Promise<C4SketchSummary | null>;
+  c4Sketch_fetchShared: (
+    input: GetC4SketchInput,
+  ) => Promise<SharedTopicResult<SharedC4SketchDetail>>;
 }
 
 let client: C4SketchClient | null = null;
@@ -31,5 +36,12 @@ export class C4SketchService {
 
   static getSummary(id: string): Promise<C4SketchSummary | null> {
     return getClient().c4Sketch_getSummary({ id });
+  }
+
+  /** One sketch shared through the topic-share service; never the local copy. */
+  static fetchShared(
+    id: string,
+  ): Promise<SharedTopicResult<SharedC4SketchDetail>> {
+    return getClient().c4Sketch_fetchShared({ id });
   }
 }

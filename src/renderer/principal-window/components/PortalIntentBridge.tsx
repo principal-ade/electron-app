@@ -29,6 +29,7 @@ import {
   type RepositoryGuideOpenReadmePayload,
   type RepositoryGuideOpenWeekPayload,
   type SubsystemModelOpenPayload,
+  type SharedC4SketchOpenPayload,
 } from '../../events/portalIntents';
 import { useDetachedTabAdopter } from '../../move-tab/useDetachedTabAdopter';
 
@@ -60,6 +61,12 @@ export const PortalIntentBridge: React.FC = () => {
       payload: SubsystemModelOpenPayload;
     }) => {
       ws.openSharedSubsystemModel(event.payload.modelId, event.payload.title);
+    };
+
+    const handleSharedC4SketchOpen = (event: {
+      payload: SharedC4SketchOpenPayload;
+    }) => {
+      ws.openSharedC4Sketch(event.payload.sketchId, event.payload.title);
     };
 
     const handleSubsystemModelOpen = (event: {
@@ -118,6 +125,7 @@ export const PortalIntentBridge: React.FC = () => {
       PORTAL_INTENTS.sharedSubsystemModelOpen,
       handleSharedSubsystemModelOpen,
     );
+    events.on(PORTAL_INTENTS.sharedC4SketchOpen, handleSharedC4SketchOpen);
     events.on(PORTAL_INTENTS.subsystemModelOpen, handleSubsystemModelOpen);
     events.on(PORTAL_INTENTS.repositorySelected, handleRepositorySelected);
     events.on(
@@ -141,6 +149,7 @@ export const PortalIntentBridge: React.FC = () => {
         PORTAL_INTENTS.sharedSubsystemModelOpen,
         handleSharedSubsystemModelOpen,
       );
+      events.off(PORTAL_INTENTS.sharedC4SketchOpen, handleSharedC4SketchOpen);
       events.off(PORTAL_INTENTS.subsystemModelOpen, handleSubsystemModelOpen);
       events.off(PORTAL_INTENTS.repositorySelected, handleRepositorySelected);
       events.off(

@@ -80,6 +80,11 @@ export interface SharedTopicListResult {
  */
 export interface SharedTopicDetail {
   topic: Topic;
+  /**
+   * The shared models, sketches and topics this topic references, in order.
+   * Each id is looked up on the sharing service, never in the local stores.
+   */
+  references: SharedTopicReferenceSummary[];
   /** Organization it is private to; null when public. */
   org: string | null;
   /** That organization's display name; null when public. */
@@ -89,6 +94,17 @@ export interface SharedTopicDetail {
   /** That person's display name; the login when they have not set one. */
   publishedByName: string | null;
   expiresAt: string | null;
+}
+
+/** One reference of a shared topic, resolved against the sharing service. */
+export interface SharedTopicReferenceSummary {
+  kind: 'model' | 'sketch' | 'topic';
+  id: string;
+  /**
+   * The target's title, or null when the reader cannot open it: it was not
+   * shared, has expired, or is private to an organization they are not in.
+   */
+  title: string | null;
 }
 
 /**

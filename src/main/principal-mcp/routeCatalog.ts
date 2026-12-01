@@ -201,7 +201,7 @@ export const bridgeRouteCatalog: BridgeRouteGroup[] = [
           id: 'Shared topic id, as shown in the Shared list or a share link.',
         },
         response:
-          '{ success: true, readOnly: true, topic, org: string | null, orgName: string | null, publishedBy: string | null, publishedByName: string | null, expiresAt: string | null }',
+          '{ success: true, readOnly: true, topic, references: Array<{ kind: "model" | "sketch" | "topic", id: string, title: string | null }>, org: string | null, orgName: string | null, publishedBy: string | null, publishedByName: string | null, expiresAt: string | null }',
         errors: {
           '401':
             'No usable GitHub login on this computer; the user should run `gh auth login`.',
@@ -214,6 +214,8 @@ export const bridgeRouteCatalog: BridgeRouteGroup[] = [
           'The app fetches it from the topic-share service with the user\u2019s GitHub token; the caller never needs the token.',
           'Not in the local topic store: the id does not work with /api/topics/:id, and it cannot be edited.',
           'Image bytes are omitted; topic.assets lists image ids only.',
+          'references lists the shared models, sketches and topics this topic points at. A null title means the user cannot open that one (not shared with them, or expired).',
+          'Read a referenced model with GET /api/shared-subsystem-models/:id and a referenced topic with this route. Never look a reference up in the local stores: a local artifact with the same id may differ.',
         ],
       },
       {

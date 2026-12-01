@@ -234,6 +234,15 @@ export interface SubsystemModelTab extends BaseTab {
   modelId: string;
 }
 
+/**
+ * A read-only tab for a C4 sketch shared through the topic-share service. The
+ * body fetches it by id; nothing is stored locally.
+ */
+export interface SharedC4SketchTab extends BaseTab {
+  contentType: 'shared-c4-sketch';
+  sketchId: string;
+}
+
 /** Standalone, authored C4 sketch tab. */
 export interface C4SketchTab extends BaseTab {
   contentType: 'c4-sketch';

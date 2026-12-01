@@ -46,6 +46,37 @@ const sketchSchema = z.object({
   }),
 });
 
+/**
+ * Validate a C4 sketch document, from disk or from a share. Returns null when
+ * it is not a well-formed sketch the viewer can render.
+ */
+export function parseC4SketchDocument(value: unknown): C4Sketch | null {
+  const result = sketchSchema.safeParse(value);
+  if (!result.success) return null;
+  const { nodes, edges } = result.data.model;
+  const ids = new Set(nodes.map((node) => node.id));
+  const containers = new Set(
+    nodes.filter((node) => node.kind === 'container').map((node) => node.id),
+  );
+  if (
+    ids.size !== nodes.length ||
+    new Set(edges.map((edge) => edge.id)).size !== edges.length
+  )
+    return null;
+  if (
+    nodes.some(
+      (node) =>
+        (node.kind === 'container' && !node.containerKind) ||
+        (node.kind === 'component' &&
+          (!node.container || !containers.has(node.container))),
+    )
+  )
+    return null;
+  if (edges.some((edge) => !ids.has(edge.source) || !ids.has(edge.target)))
+    return null;
+  return result.data as C4Sketch;
+}
+
 /** Read-only access to Studio's standalone authored sketches. */
 export class C4SketchRegistryService {
   constructor(
@@ -57,32 +88,8 @@ export class C4SketchRegistryService {
     if (!/^c4s-[a-z0-9]+-[a-z0-9]+$/.test(id)) return null;
     try {
       const raw = await fs.readFile(join(this.directory, `${id}.json`), 'utf8');
-      const result = sketchSchema.safeParse(JSON.parse(raw));
-      if (!result.success || result.data.id !== id) return null;
-      const { nodes, edges } = result.data.model;
-      const ids = new Set(nodes.map((node) => node.id));
-      const containers = new Set(
-        nodes
-          .filter((node) => node.kind === 'container')
-          .map((node) => node.id),
-      );
-      if (
-        ids.size !== nodes.length ||
-        new Set(edges.map((edge) => edge.id)).size !== edges.length
-      )
-        return null;
-      if (
-        nodes.some(
-          (node) =>
-            (node.kind === 'container' && !node.containerKind) ||
-            (node.kind === 'component' &&
-              (!node.container || !containers.has(node.container))),
-        )
-      )
-        return null;
-      if (edges.some((edge) => !ids.has(edge.source) || !ids.has(edge.target)))
-        return null;
-      return result.data as C4Sketch;
+      const sketch = parseC4SketchDocument(JSON.parse(raw));
+      return sketch && sketch.id === id ? sketch : null;
     } catch (error) {
       if (
         error instanceof SyntaxError ||
