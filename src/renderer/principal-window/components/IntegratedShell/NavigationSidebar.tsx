@@ -9,6 +9,7 @@ import {
   GraduationCap,
   PenTool,
   Home,
+  MoreHorizontal,
   Network,
   Send,
   Puzzle,
@@ -18,11 +19,15 @@ import { GitIcon } from '../../../components/GitIcon';
 import { UserPreferencesService } from '../../../main-process-api/UserPreferencesService';
 import { GithubService } from '../../../main-process-api/GithubService';
 import type { NavigationView, OverlayView } from './IntegratedShell';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useProcessRegistry } from '../../../hooks/useProcessRegistry';
 import { blurAfterPointerActivation } from '../../../utils/blurAfterPointerActivation';
 import type { SidebarNavigationItem } from '../../../../shared/types/userPreferences.types';
-import { resolveSidebarNavigationOrder } from './sidebarNavigation';
+import {
+  resolveSidebarNavigationOrder,
+  SIDEBAR_MORE_NAVIGATION_ITEMS,
+} from './sidebarNavigation';
 
 interface NavigationSidebarProps {
   /**
@@ -40,8 +45,15 @@ interface NavigationSidebarProps {
   onSelectRepository?: () => void;
 }
 
+type NavItemId = NavigationView | 'repository' | 'more';
+
+const MORE_POPUP_COLUMNS = 3;
+const MORE_POPUP_TILE_WIDTH = 80;
+const MORE_POPUP_TILE_HEIGHT = 72;
+const MORE_POPUP_PADDING = 8;
+
 interface NavItem {
-  id: NavigationView | 'repository';
+  id: NavItemId;
   icon: React.ReactNode;
   label: string;
   title?: string;
@@ -108,9 +120,43 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
   // Managed + detected processes — drives the conditional nav item.
   const { entries: processes } = useProcessRegistry();
   const hasProcesses = processes.length > 0;
-  const [hoveredNavItemId, setHoveredNavItemId] = useState<
-    NavigationView | 'repository' | null
-  >(null);
+  const [hoveredNavItemId, setHoveredNavItemId] = useState<NavItemId | null>(
+    null,
+  );
+  const [morePopupAnchor, setMorePopupAnchor] = useState<{
+    top: number;
+    left: number;
+  } | null>(null);
+  const moreButtonRef = useRef<HTMLButtonElement | null>(null);
+  const morePopupRef = useRef<HTMLDivElement | null>(null);
+  const morePopupOpen = morePopupAnchor !== null;
+  useEffect(() => {
+    if (!morePopupOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (
+        morePopupRef.current?.contains(target) ||
+        moreButtonRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setMorePopupAnchor(null);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMorePopupAnchor(null);
+    };
+    const close = () => setMorePopupAnchor(null);
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', close);
+    window.addEventListener('blur', close);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('blur', close);
+    };
+  }, [morePopupOpen]);
   const [showOnboardingButton, setShowOnboardingButton] = useState(false);
   const [sidebarNavigation, setSidebarNavigation] = useState<{
     order?: SidebarNavigationItem[];
@@ -228,12 +274,19 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
     },
   ];
 
-  const navItems = resolveSidebarNavigationOrder(sidebarNavigation?.order)
+  const visibleNavItems = resolveSidebarNavigationOrder(
+    sidebarNavigation?.order,
+  )
     .filter((id) => isVisible(id) && (id !== 'processes' || hasProcesses))
     .flatMap((id) => {
       const item = configuredNavItems.find((candidate) => candidate.id === id);
       return item ? [item] : [];
     });
+  const isMoreItem = (item: NavItem) =>
+    SIDEBAR_MORE_NAVIGATION_ITEMS.has(item.id as SidebarNavigationItem);
+  const navItems = visibleNavItems.filter((item) => !isMoreItem(item));
+  // Tucked behind the "More" button; shown in a popup beside the rail.
+  const moreNavItems = visibleNavItems.filter(isMoreItem);
   if (repository) {
     const homeIndex = navItems.findIndex((item) => item.id === 'home-panel');
     navItems.splice(homeIndex + 1, 0, {
@@ -244,25 +297,56 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
     });
   }
 
-  const renderNavItem = (item: NavItem) => {
+  const isItemActive = (item: NavItem) => {
+    if (item.id === 'more') {
+      return morePopupOpen || moreNavItems.some(isItemActive);
+    }
     const isStandaloneView =
       item.id === 'monitoring' ||
       item.id === 'integrations' ||
       item.id === 'settings';
-    const active =
-      item.id === 'repository'
-        ? isRepositoryActive
-        : isStandaloneView
-          ? activeOverlay === item.id
-          : !isRepositoryActive && activeView === item.id;
+    return item.id === 'repository'
+      ? isRepositoryActive
+      : isStandaloneView
+        ? activeOverlay === item.id
+        : !isRepositoryActive && activeView === item.id;
+  };
+
+  const toggleMorePopup = () => {
+    if (morePopupOpen) {
+      setMorePopupAnchor(null);
+      return;
+    }
+    const rect = moreButtonRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const rows = Math.ceil(moreNavItems.length / MORE_POPUP_COLUMNS);
+    const height = rows * MORE_POPUP_TILE_HEIGHT + MORE_POPUP_PADDING * 2;
+    setMorePopupAnchor({
+      top: Math.max(8, Math.min(rect.top, window.innerHeight - height - 8)),
+      left: rect.right + 4,
+    });
+  };
+
+  const renderNavItem = (item: NavItem) => {
+    const active = isItemActive(item);
     const hovered = hoveredNavItemId === item.id;
+    const isMoreButton = item.id === 'more';
 
     return (
       <button
         key={item.id}
+        ref={isMoreButton ? moreButtonRef : undefined}
         className={`nav-item ${active ? 'active' : ''}`}
+        aria-haspopup={isMoreButton ? 'menu' : undefined}
+        aria-expanded={isMoreButton ? morePopupOpen : undefined}
         onClick={(event) => {
           blurAfterPointerActivation(event);
+          if (item.id === 'more') {
+            toggleMorePopup();
+            return;
+          }
+          setMorePopupAnchor(null);
+          setHoveredNavItemId(null);
           if (active || leftPanelCollapsed) {
             onToggleLeftPanel();
           }
@@ -355,10 +439,46 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
     >
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {navItems.map(renderNavItem)}
+        {moreNavItems.length > 0 &&
+          renderNavItem({
+            id: 'more',
+            icon: <MoreHorizontal size={20} />,
+            label: 'More',
+          })}
       </div>
       <div style={{ paddingBottom: '16px' }}>
         {fixedBottomNavItems.map(renderNavItem)}
       </div>
+      {morePopupAnchor &&
+        moreNavItems.length > 0 &&
+        createPortal(
+          <div
+            ref={morePopupRef}
+            role="menu"
+            aria-label="More navigation"
+            style={{
+              position: 'fixed',
+              top: morePopupAnchor.top,
+              left: morePopupAnchor.left,
+              zIndex: 10001,
+              display: 'grid',
+              gridTemplateColumns: `repeat(${Math.min(
+                MORE_POPUP_COLUMNS,
+                moreNavItems.length,
+              )}, ${MORE_POPUP_TILE_WIDTH}px)`,
+              padding: MORE_POPUP_PADDING,
+              backgroundColor,
+              border: `1px solid ${theme.colors.border}`,
+              borderRadius: '10px',
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)',
+              WebkitAppRegion:
+                'no-drag' as React.CSSProperties['WebkitAppRegion'],
+            }}
+          >
+            {moreNavItems.map(renderNavItem)}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

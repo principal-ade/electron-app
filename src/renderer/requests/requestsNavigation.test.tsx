@@ -38,7 +38,7 @@ jest.mock('../workspace-shell/WorkspaceShell', () => ({
   ),
 }));
 
-test('Requests is always available in navigation and uses workspace navigation', async () => {
+test('Requests is available behind More and uses workspace navigation', async () => {
   const onViewChange = jest.fn();
   const onToggleLeftPanel = jest.fn();
   const { rerender } = render(
@@ -53,6 +53,7 @@ test('Requests is always available in navigation and uses workspace navigation',
   await waitFor(() =>
     expect(UserPreferencesService.getPreferences).toHaveBeenCalled(),
   );
+  fireEvent.click(screen.getByRole('button', { name: 'More' }));
   fireEvent.click(screen.getByRole('button', { name: 'Requests' }));
   expect(onViewChange).toHaveBeenCalledWith('requests');
   expect(onToggleLeftPanel).not.toHaveBeenCalled();
@@ -65,6 +66,11 @@ test('Requests is always available in navigation and uses workspace navigation',
       onToggleLeftPanel={onToggleLeftPanel}
     />,
   );
+  // Selecting an entry closes the popup; More stays highlighted for it.
+  expect(screen.queryByRole('button', { name: 'Requests' })).toBeNull();
+  const more = screen.getByRole('button', { name: 'More' });
+  expect(more.className).toContain('active');
+  fireEvent.click(more);
   const selected = screen.getByRole('button', { name: 'Requests' });
   expect(selected.className).toContain('active');
   fireEvent.click(selected);
@@ -106,6 +112,7 @@ test('entering Requests from a collapsed sidebar expands the left panel', async 
   await waitFor(() =>
     expect(UserPreferencesService.getPreferences).toHaveBeenCalled(),
   );
+  fireEvent.click(screen.getByRole('button', { name: 'More' }));
   fireEvent.click(screen.getByRole('button', { name: 'Requests' }));
   expect(onToggleLeftPanel).toHaveBeenCalledTimes(1);
   expect(onViewChange).toHaveBeenCalledWith('requests');

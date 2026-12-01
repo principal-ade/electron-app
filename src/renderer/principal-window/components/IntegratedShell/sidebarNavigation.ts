@@ -17,6 +17,10 @@ export const SIDEBAR_NAVIGATION_ITEMS: ReadonlyArray<{
   { id: 'sessions', label: 'Sessions' },
 ];
 
+/** Entries tucked behind the sidebar's "More" button instead of the rail. */
+export const SIDEBAR_MORE_NAVIGATION_ITEMS: ReadonlySet<SidebarNavigationItem> =
+  new Set(['bots', 'drawings', 'requests', 'processes', 'skills', 'sessions']);
+
 export const DEFAULT_SIDEBAR_NAVIGATION_ORDER = SIDEBAR_NAVIGATION_ITEMS.map(
   ({ id }) => id,
 );
