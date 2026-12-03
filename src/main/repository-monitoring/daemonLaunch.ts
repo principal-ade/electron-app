@@ -125,7 +125,10 @@ export function resolveRepoMonitorLauncher(): RepoMonitorLauncher {
   };
   if (app.isPackaged) {
     // @parcel/watcher lives in the unpacked node_modules; without this the
-    // daemon falls back to chokidar.
+    // daemon falls back to chokidar. A system Node cannot read app.asar, so
+    // everything the daemon requires at runtime — @parcel/watcher's own
+    // dependencies (picomatch, is-glob, is-extglob, detect-libc) and
+    // pip-requirements-js + ohm-js — must be listed in asarUnpack too.
     env.NODE_PATH = path.join(
       process.resourcesPath,
       'app.asar.unpacked',
