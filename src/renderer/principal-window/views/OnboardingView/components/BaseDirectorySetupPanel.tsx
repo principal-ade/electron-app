@@ -216,7 +216,7 @@ export const BaseDirectorySetupPanel: React.FC<
             flex: 1,
             padding: '14px 24px',
             backgroundColor: theme.colors.primary,
-            color: '#ffffff',
+            color: theme.colors.textOnPrimary,
             border: 'none',
             borderRadius: 8,
             cursor: isSelecting ? 'not-allowed' : 'pointer',

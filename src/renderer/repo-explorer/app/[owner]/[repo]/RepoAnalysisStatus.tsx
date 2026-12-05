@@ -371,7 +371,7 @@ export function RepoAnalysisStatus() {
                 className="flex items-center justify-center gap-2 rounded-md px-3 py-2.5 transition-opacity hover:opacity-90 disabled:opacity-60"
                 style={{
                   background: theme.colors.primary,
-                  color: '#fff',
+                  color: theme.colors.textOnPrimary,
                   fontSize: theme.fontSizes[1],
                   fontWeight: theme.fontWeights.semibold,
                   cursor: running ? 'wait' : 'pointer',

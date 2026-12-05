@@ -345,7 +345,9 @@ export const WelcomePanel: React.FC<WelcomePanelProps> = ({
             backgroundColor: isComplete
               ? theme.colors.primary
               : theme.colors.backgroundSecondary,
-            color: isComplete ? '#ffffff' : theme.colors.textSecondary,
+            color: isComplete
+              ? theme.colors.textOnPrimary
+              : theme.colors.textSecondary,
             border: `1px solid ${isComplete ? theme.colors.primary : theme.colors.border}`,
             borderRadius: 8,
             cursor: 'pointer',
@@ -482,7 +484,7 @@ export const WelcomePanel: React.FC<WelcomePanelProps> = ({
                   style={{
                     padding: '10px 16px',
                     backgroundColor: theme.colors.primary,
-                    color: '#ffffff',
+                    color: theme.colors.textOnPrimary,
                     border: 'none',
                     borderRadius: 8,
                     cursor: 'pointer',

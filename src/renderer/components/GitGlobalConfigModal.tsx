@@ -693,7 +693,7 @@ export const GitGlobalConfigModal: React.FC<GitGlobalConfigModalProps> = ({
             style={{
               padding: '8px 16px',
               backgroundColor: theme.colors.primary,
-              color: '#fff',
+              color: theme.colors.textOnPrimary,
               border: 'none',
               borderRadius: '6px',
               fontSize: theme.fontSizes[2],

@@ -332,7 +332,7 @@ export const RepoExplorerTabContent: React.FC<RepoExplorerTabContentProps> = ({
             fontSize: theme.fontSizes[1],
             fontFamily: theme.fonts?.body,
             fontWeight: theme.fontWeights?.semibold ?? 600,
-            color: '#ffffff',
+            color: theme.colors.textOnPrimary,
             background: theme.colors.primary,
             border: 'none',
             borderRadius: 6,

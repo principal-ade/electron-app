@@ -126,7 +126,9 @@ export const IntegratedTitlebar: React.FC<IntegratedTitlebarProps> = ({
               backgroundColor: isHomeActive
                 ? theme.colors.primary
                 : theme.colors.backgroundSecondary,
-              color: isHomeActive ? '#ffffff' : theme.colors.text,
+              color: isHomeActive
+                ? theme.colors.textOnPrimary
+                : theme.colors.text,
               border: `1px solid ${
                 isHomeActive ? theme.colors.primary : theme.colors.border
               }`,

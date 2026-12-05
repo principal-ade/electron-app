@@ -902,7 +902,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               backgroundColor: canProceed()
                 ? theme.colors.primary
                 : theme.colors.border,
-              color: '#ffffff',
+              color: theme.colors.textOnPrimary,
               border: 'none',
               borderRadius: 8,
               cursor: canProceed() ? 'pointer' : 'not-allowed',
@@ -1477,7 +1477,7 @@ const WelcomeStep: React.FC<WelcomeStepProps> = ({ theme, onStart }) => (
       style={{
         padding: '16px 48px',
         backgroundColor: theme.colors.primary,
-        color: '#ffffff',
+        color: theme.colors.textOnPrimary,
         border: 'none',
         borderRadius: 8,
         cursor: 'pointer',
@@ -2787,7 +2787,7 @@ const SkillsStep: React.FC<SkillsStepProps> = ({
             isInstalling || selectedCount === 0
               ? theme.colors.border
               : theme.colors.primary,
-          color: '#ffffff',
+          color: theme.colors.textOnPrimary,
           border: 'none',
           borderRadius: 8,
           cursor:

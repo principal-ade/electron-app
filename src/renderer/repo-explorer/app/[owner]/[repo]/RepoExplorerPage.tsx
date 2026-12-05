@@ -1824,7 +1824,7 @@ const Header: React.FC<{
                   }
                 : {
                     background: theme.colors.primary,
-                    color: '#ffffff',
+                    color: theme.colors.textOnPrimary,
                     border: `1px solid ${theme.colors.primary}`,
                   }),
             }}
@@ -3579,7 +3579,7 @@ const RepoOverview: React.FC<{
                         ...(active
                           ? {
                               background: theme.colors.primary,
-                              color: '#ffffff',
+                              color: theme.colors.textOnPrimary,
                             }
                           : {
                               background: 'transparent',
@@ -4791,7 +4791,7 @@ const ToursPane: React.FC<{
               fontWeight: theme.fontWeights.semibold,
               cursor: 'pointer',
               background: theme.colors.primary,
-              color: '#ffffff',
+              color: theme.colors.textOnPrimary,
               border: `1px solid ${theme.colors.primary}`,
             }}
           >
