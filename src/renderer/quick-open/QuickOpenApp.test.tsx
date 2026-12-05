@@ -232,4 +232,32 @@ describe('Quick Open modes', () => {
     expect(copyToClipboard).toHaveBeenCalledWith('/dev/acme/widgets');
     expect(selectQuickOpenItem).not.toHaveBeenCalled();
   });
+
+  it('copies the selected path on Cmd+C without opening it', async () => {
+    const input = await renderQuickOpen([ownerDirectoryItem, repositoryItem]);
+
+    await act(async () => {
+      fireEvent.keyDown(input, { key: 'c', metaKey: true });
+      await Promise.resolve();
+    });
+
+    expect(copyToClipboard).toHaveBeenCalledWith('/dev/acme/widgets');
+    expect(selectQuickOpenItem).not.toHaveBeenCalled();
+  });
+
+  it('leaves Cmd+C to the native copy when search text is selected', async () => {
+    const input = (await renderQuickOpen([
+      ownerDirectoryItem,
+      repositoryItem,
+    ])) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'widgets' } });
+    input.setSelectionRange(0, 7);
+
+    await act(async () => {
+      fireEvent.keyDown(input, { key: 'c', metaKey: true });
+      await Promise.resolve();
+    });
+
+    expect(copyToClipboard).not.toHaveBeenCalled();
+  });
 });

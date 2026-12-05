@@ -331,6 +331,25 @@ const QuickOpenApp: React.FC = () => {
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     console.info('[Quick Open] Key pressed:', e.key);
 
+    // Cmd/Ctrl+C copies the selected item's local path, like a right click.
+    // With text selected in the search box, leave the native copy alone.
+    if (
+      (e.metaKey || e.ctrlKey) &&
+      !e.shiftKey &&
+      !e.altKey &&
+      e.key.toLowerCase() === 'c' &&
+      e.currentTarget.selectionStart === e.currentTarget.selectionEnd
+    ) {
+      const item = filteredItems[selectedIndex];
+      if (item?.localPath) {
+        handleContextMenu(
+          e as unknown as React.MouseEvent<HTMLDivElement>,
+          item,
+        );
+      }
+      return;
+    }
+
     // Handle Command+Shift+Number (1-9) to copy path
     if (e.metaKey && e.shiftKey && e.key >= '1' && e.key <= '9') {
       e.preventDefault();
@@ -919,7 +938,7 @@ const QuickOpenApp: React.FC = () => {
                   color: theme.colors.textSecondary,
                 }}
               >
-                ⌘⇧↵ Copy Path
+                ⌘C Copy Path
               </span>
             </>
           )}
