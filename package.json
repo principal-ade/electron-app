@@ -350,7 +350,7 @@
     "css-minimizer-webpack-plugin": "^7.0.2",
     "detect-port": "^2.1.0",
     "electron": "^38.1.0",
-    "electron-builder": "^26.5.0",
+    "electron-builder": "^26.18.1",
     "electronmon": "^2.0.3",
     "eslint": "^9.32.0",
     "eslint-import-resolver-typescript": "^4.1.1",
