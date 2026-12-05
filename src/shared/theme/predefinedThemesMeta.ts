@@ -18,9 +18,9 @@ import {
   defaultMarkdownTheme,
   defaultEditorTheme,
   defaultTerminalTheme,
-  iceTangerineTheme,
   iceTangerineDarkTheme,
 } from '@principal-ade/industry-theme';
+import { customIceTangerineTheme } from './iceTangerineOverrides';
 
 export interface ThemeMetadata {
   name: string;
@@ -37,7 +37,7 @@ export const predefinedThemesMeta: Record<string, ThemeMetadata> = {
     name: 'iceTangerine',
     displayName: 'Ice Tangerine',
     description: 'Cool ice blue backgrounds with vibrant tangerine accents',
-    theme: iceTangerineTheme,
+    theme: customIceTangerineTheme,
   },
   iceTangerineDark: {
     name: 'iceTangerineDark',

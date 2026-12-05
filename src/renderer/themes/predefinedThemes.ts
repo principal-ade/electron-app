@@ -10,9 +10,9 @@ import {
   defaultMarkdownTheme,
   defaultEditorTheme,
   defaultTerminalTheme,
-  iceTangerineTheme,
   iceTangerineDarkTheme,
 } from '@principal-ade/industry-theme';
+import { customIceTangerineTheme } from '../../shared/theme/iceTangerineOverrides';
 
 // Custom slate theme with our overrides
 const customSlateTheme: Theme = {
@@ -180,7 +180,7 @@ export const predefinedThemes: Record<
   iceTangerine: {
     name: 'Ice Tangerine',
     description: 'Cool ice blue backgrounds with vibrant tangerine accents',
-    theme: iceTangerineTheme,
+    theme: customIceTangerineTheme,
   },
   iceTangerineDark: {
     name: 'Ice Tangerine Dark',
