@@ -57,9 +57,7 @@ export function ConfirmDialog({
 
   if (!mounted) return null;
 
-  const confirmBg = destructive
-    ? (theme.colors.error ?? '#dc2626')
-    : theme.colors.primary;
+  const confirmBg = destructive ? theme.colors.error : theme.colors.primary;
 
   return createPortal(
     <div

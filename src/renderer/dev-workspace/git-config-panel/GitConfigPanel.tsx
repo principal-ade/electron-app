@@ -272,7 +272,7 @@ export const GitConfigPanel: React.FC<GitConfigPanelProps> = ({
         {error && (
           <div
             style={{
-              color: '#dc2626',
+              color: theme.colors.error,
               fontSize: theme.fontSizes[1],
               padding: '8px 10px',
               borderRadius: '6px',

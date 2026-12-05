@@ -276,8 +276,8 @@ export const RelocateToConventionModal: React.FC<
                     gap: '8px',
                     padding: '10px 14px',
                     borderRadius: '6px',
-                    backgroundColor: `${theme.colors.error ?? '#ef4444'}20`,
-                    color: theme.colors.error ?? '#ef4444',
+                    backgroundColor: `${theme.colors.error}20`,
+                    color: theme.colors.error,
                     fontSize: `${theme.fontSizes[1]}px`,
                     fontFamily: theme.fonts.body,
                   }}
@@ -362,16 +362,13 @@ export const RelocateToConventionModal: React.FC<
                 width: '64px',
                 height: '64px',
                 borderRadius: '50%',
-                backgroundColor: `${theme.colors.success ?? '#22c55e'}20`,
+                backgroundColor: `${theme.colors.success}20`,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Check
-                size={32}
-                style={{ color: theme.colors.success ?? '#22c55e' }}
-              />
+              <Check size={32} style={{ color: theme.colors.success }} />
             </div>
             <div style={{ textAlign: 'center' }}>
               <h3

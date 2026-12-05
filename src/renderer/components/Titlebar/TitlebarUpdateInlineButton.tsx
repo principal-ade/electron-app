@@ -3,6 +3,7 @@ import { useTheme } from '@principal-ade/industry-theme';
 import { Download } from 'lucide-react';
 import { PrincipalMark } from '../PrincipalMark';
 import { AppVersionManagerService } from '../../main-process-api/AppVersionManagerService';
+import { readableTextColor } from '../../utils/readableTextColor';
 
 type UpdateState =
   | 'idle'
@@ -123,7 +124,10 @@ export const TitlebarUpdateInlineButton: React.FC = () => {
     : isError
       ? theme.colors.error
       : theme.colors.warning;
-  const foreground = theme.colors.background;
+  const foreground = readableTextColor(background, [
+    theme.colors.background,
+    theme.colors.text,
+  ]);
 
   const label = isDownloading
     ? `${Math.round(progress)}%`

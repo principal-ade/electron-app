@@ -551,14 +551,14 @@ const QuickOpenApp: React.FC = () => {
             style={{
               width: '100%',
               padding: '12px',
-              background: theme.colors.backgroundSecondary || '#1e1e1e',
-              border: `1px solid ${theme.colors.border || '#3e3e3e'}`,
+              background: theme.colors.backgroundSecondary,
+              border: `1px solid ${theme.colors.border}`,
               borderRadius: '4px',
-              color: theme.colors.text || '#ffffff',
+              color: theme.colors.text,
               fontSize: theme.fontSizes[3],
               fontFamily: theme.fonts.body,
               outline: 'none',
-              WebkitTextFillColor: theme.colors.text || '#ffffff',
+              WebkitTextFillColor: theme.colors.text,
               boxSizing: 'border-box',
             }}
           />

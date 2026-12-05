@@ -818,7 +818,7 @@ export const GitCloneModal: React.FC<GitCloneModalProps> = ({
                     color:
                       customDirectory || baseDefaultDirectory
                         ? theme.colors.textSecondary
-                        : theme.colors.error || '#ef4444',
+                        : theme.colors.error,
                     fontSize: '13px',
                     fontFamily: 'monospace',
                     marginBottom: '8px',

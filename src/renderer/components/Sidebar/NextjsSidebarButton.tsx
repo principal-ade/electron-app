@@ -518,7 +518,7 @@ export const NextjsSidebarButton: React.FC<NextjsSidebarButtonProps> = ({
                 padding: '8px 12px',
                 border: 'none',
                 background: 'transparent',
-                color: theme.colors.error || '#ff6b6b',
+                color: theme.colors.error,
                 cursor: 'pointer',
                 textAlign: 'left',
                 fontSize: `${theme.fontSizes[1]}px`,

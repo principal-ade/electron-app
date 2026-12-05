@@ -204,7 +204,7 @@ export const DeleteAlexandriaEntryModal: React.FC<
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <Trash2
               size={24}
-              style={{ color: theme.colors.error || '#ef4444' }}
+              style={{ color: theme.colors.error }}
             />
             <h3
               style={{
@@ -243,8 +243,8 @@ export const DeleteAlexandriaEntryModal: React.FC<
             style={{
               padding: '12px 16px',
               borderRadius: '8px',
-              backgroundColor: `${theme.colors.info || '#3b82f6'}15`,
-              border: `1px solid ${theme.colors.info || '#3b82f6'}40`,
+              backgroundColor: `${theme.colors.info}15`,
+              border: `1px solid ${theme.colors.info}40`,
               marginBottom: '20px',
             }}
           >
@@ -323,7 +323,7 @@ export const DeleteAlexandriaEntryModal: React.FC<
               style={{
                 padding: '12px 16px',
                 borderRadius: '8px',
-                border: `1px solid ${theme.colors.error || '#ef4444'}`,
+                border: `1px solid ${theme.colors.error}`,
                 marginBottom: '20px',
                 fontSize: theme.fontSizes[1],
                 fontFamily: theme.fonts.body,
@@ -353,8 +353,8 @@ export const DeleteAlexandriaEntryModal: React.FC<
                 style={{
                   padding: '12px 16px',
                   borderRadius: '8px',
-                  backgroundColor: `${theme.colors.error || '#ef4444'}15`,
-                  border: `2px solid ${theme.colors.error || '#ef4444'}`,
+                  backgroundColor: `${theme.colors.error}15`,
+                  border: `2px solid ${theme.colors.error}`,
                   marginBottom: '20px',
                 }}
               >
@@ -363,7 +363,7 @@ export const DeleteAlexandriaEntryModal: React.FC<
                     fontSize: theme.fontSizes[2],
                     fontFamily: theme.fonts.body,
                     fontWeight: theme.fontWeights.semibold,
-                    color: theme.colors.error || '#ef4444',
+                    color: theme.colors.error,
                     marginBottom: '8px',
                     display: 'flex',
                     alignItems: 'center',
@@ -578,7 +578,7 @@ export const DeleteAlexandriaEntryModal: React.FC<
               padding: '10px 20px',
               borderRadius: '6px',
               border: 'none',
-              backgroundColor: theme.colors.error || '#ef4444',
+              backgroundColor: theme.colors.error,
               color: theme.colors.background,
               cursor: canDelete ? 'pointer' : 'not-allowed',
               fontSize: theme.fontSizes[2],

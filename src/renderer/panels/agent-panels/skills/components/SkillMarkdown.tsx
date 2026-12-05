@@ -1032,9 +1032,9 @@ export const SkillMarkdown: React.FC<SkillMarkdownProps> = ({
                       gap: '6px',
                       padding: '6px 12px',
                       borderRadius: theme.radii[1],
-                      background: '#f59e0b15',
+                      background: `${theme.colors.warning}15`,
                       border: '1px solid #f59e0b30',
-                      color: '#f59e0b',
+                      color: theme.colors.warning,
                       fontSize: theme.fontSizes[1],
                       fontWeight: 500,
                     }}
@@ -1073,9 +1073,9 @@ export const SkillMarkdown: React.FC<SkillMarkdownProps> = ({
                     gap: '6px',
                     padding: '6px 12px',
                     borderRadius: theme.radii[1],
-                    background: '#16a34a15',
+                    background: `${theme.colors.success}15`,
                     border: '1px solid #16a34a30',
-                    color: '#16a34a',
+                    color: theme.colors.success,
                     fontSize: theme.fontSizes[1],
                     fontWeight: 500,
                   }}

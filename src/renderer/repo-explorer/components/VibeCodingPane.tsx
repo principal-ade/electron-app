@@ -253,7 +253,7 @@ export default function VibeCodingPane({
         {error && (
           <div
             className="flex items-center gap-2 text-sm py-2"
-            style={{ color: theme.colors.error ?? '#ef4444' }}
+            style={{ color: theme.colors.error }}
           >
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>

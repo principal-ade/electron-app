@@ -545,7 +545,7 @@ export const SkillSidebar: React.FC<SkillSidebarProps> = ({
                                 <div
                                   style={{
                                     fontSize: theme.fontSizes[0],
-                                    color: '#f59e0b', // warning color
+                                    color: theme.colors.warning, // warning color
                                     fontFamily: theme.fonts.monospace,
                                     display: 'flex',
                                     alignItems: 'center',

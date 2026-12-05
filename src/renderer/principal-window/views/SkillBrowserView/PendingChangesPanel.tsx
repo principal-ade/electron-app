@@ -170,7 +170,7 @@ export const PendingChangesPanel: React.FC<PendingChangesPanelProps> = ({
       >
         <CheckCircle2
           className="w-12 h-12 mx-auto mb-3"
-          style={{ color: '#10b981' }}
+          style={{ color: theme.colors.success }}
         />
         <p
           style={{
@@ -214,7 +214,10 @@ export const PendingChangesPanel: React.FC<PendingChangesPanelProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <AlertCircle className="w-5 h-5" style={{ color: '#f59e0b' }} />
+            <AlertCircle
+              className="w-5 h-5"
+              style={{ color: theme.colors.warning }}
+            />
             <h3
               style={{ margin: 0, fontSize: '16px', color: theme.colors.text }}
             >
@@ -225,8 +228,8 @@ export const PendingChangesPanel: React.FC<PendingChangesPanelProps> = ({
             style={{
               padding: '4px 12px',
               borderRadius: '12px',
-              backgroundColor: 'rgba(245, 158, 11, 0.2)',
-              color: '#f59e0b',
+              backgroundColor: `${theme.colors.warning}33`,
+              color: theme.colors.warning,
               fontSize: '12px',
               fontWeight: 500,
             }}
@@ -393,10 +396,10 @@ export const PendingChangesPanel: React.FC<PendingChangesPanelProps> = ({
                                 fontWeight: 500,
                                 color:
                                   change.type === 'added'
-                                    ? '#10b981'
+                                    ? theme.colors.success
                                     : change.type === 'deleted'
-                                      ? '#ef4444'
-                                      : '#3b82f6',
+                                      ? theme.colors.error
+                                      : theme.colors.info,
                               }}
                             >
                               {getChangeTypeLabel(change.type)}
@@ -443,12 +446,12 @@ export const PendingChangesPanel: React.FC<PendingChangesPanelProps> = ({
                           border: 'none',
                           backgroundColor:
                             selectedCount > 0
-                              ? '#3b82f6'
+                              ? theme.colors.primary
                               : theme.colors.backgroundSecondary ||
                                 theme.colors.background,
                           color:
                             selectedCount > 0
-                              ? '#fff'
+                              ? theme.colors.textOnPrimary
                               : theme.colors.textSecondary,
                           fontSize: '13px',
                           fontWeight: 500,

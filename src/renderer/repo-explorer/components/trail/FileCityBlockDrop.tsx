@@ -622,9 +622,9 @@ export function FileCityBlockDrop({
   resetKey,
 }: FileCityBlockDropProps) {
   const { theme } = useTheme();
-  const accent = theme.colors.primary ?? '#22d3ee';
-  const text = theme.colors.text ?? '#f8fafc';
-  const bg = theme.colors.background ?? '#0a0f14';
+  const accent = theme.colors.primary;
+  const text = theme.colors.text;
+  const bg = theme.colors.background;
 
   const viewW = cols * cellSize + padding * 2;
   const viewH = rows * cellSize + padding * 2;

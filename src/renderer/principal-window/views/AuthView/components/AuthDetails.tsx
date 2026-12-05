@@ -375,7 +375,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                 {isAuthenticated ? (
                   <CheckCircle
                     size={20}
-                    style={{ color: theme.colors.success || '#10b981' }}
+                    style={{ color: theme.colors.success }}
                   />
                 ) : (
                   <XCircle
@@ -546,7 +546,9 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                       isConnecting || isDisconnecting
                         ? 'not-allowed'
                         : 'pointer',
-                    backgroundColor: isConnected ? '#10b981' : '#6b7280',
+                    backgroundColor: isConnected
+                      ? theme.colors.success
+                      : theme.colors.textMuted,
                     transition: 'background-color 0.2s ease',
                     opacity: isConnecting || isDisconnecting ? 0.6 : 1,
                   }}
@@ -670,7 +672,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
               ) : tokenError ? (
                 <div
                   style={{
-                    color: theme.colors.error || '#ef4444',
+                    color: theme.colors.error,
                     fontSize: '14px',
                   }}
                 >
@@ -1005,7 +1007,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                             <CheckCircle
                               size={16}
                               style={{
-                                color: theme.colors.success || '#10b981',
+                                color: theme.colors.success,
                               }}
                             />
                             <span>Active</span>
@@ -1014,7 +1016,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                           <>
                             <XCircle
                               size={16}
-                              style={{ color: theme.colors.error || '#ef4444' }}
+                              style={{ color: theme.colors.error }}
                             />
                             <span>No Token</span>
                           </>
@@ -1053,7 +1055,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                             <CheckCircle
                               size={16}
                               style={{
-                                color: theme.colors.success || '#10b981',
+                                color: theme.colors.success,
                               }}
                             />
                             <span>Available</span>
@@ -1063,7 +1065,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                             <AlertCircle
                               size={16}
                               style={{
-                                color: theme.colors.warning || '#f59e0b',
+                                color: theme.colors.warning,
                               }}
                             />
                             <span>Not Available</span>
@@ -1109,7 +1111,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                               <CheckCircle
                                 size={16}
                                 style={{
-                                  color: theme.colors.success || '#10b981',
+                                  color: theme.colors.success,
                                 }}
                               />
                               <span>
@@ -1121,7 +1123,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                               <XCircle
                                 size={16}
                                 style={{
-                                  color: theme.colors.error || '#ef4444',
+                                  color: theme.colors.error,
                                 }}
                               />
                               <span>
@@ -1134,7 +1136,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                               <AlertCircle
                                 size={16}
                                 style={{
-                                  color: theme.colors.warning || '#f59e0b',
+                                  color: theme.colors.warning,
                                 }}
                               />
                               <span>Not Present</span>
@@ -1157,7 +1159,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                             style={{
                               marginTop: '8px',
                               fontSize: '11px',
-                              color: theme.colors.error || '#ef4444',
+                              color: theme.colors.error,
                               lineHeight: '1.4',
                             }}
                           >
@@ -1198,7 +1200,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                               <XCircle
                                 size={16}
                                 style={{
-                                  color: theme.colors.error || '#ef4444',
+                                  color: theme.colors.error,
                                 }}
                               />
                               <span>Expired</span>
@@ -1208,7 +1210,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                               <AlertCircle
                                 size={16}
                                 style={{
-                                  color: theme.colors.warning || '#f59e0b',
+                                  color: theme.colors.warning,
                                 }}
                               />
                               <span>{tokenMetadata.timeUntilExpiry}</span>
@@ -1218,7 +1220,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                               <CheckCircle
                                 size={16}
                                 style={{
-                                  color: theme.colors.success || '#10b981',
+                                  color: theme.colors.success,
                                 }}
                               />
                               <span>{tokenMetadata.timeUntilExpiry}</span>
@@ -1287,7 +1289,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: '4px',
-                      color: theme.colors.success || '#10b981',
+                      color: theme.colors.success,
                       fontSize: '12px',
                       fontWeight: 500,
                     }}
@@ -1373,7 +1375,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                               alignItems: 'center',
                               gap: '4px',
                               fontSize: '12px',
-                              color: theme.colors.success || '#10b981',
+                              color: theme.colors.success,
                             }}
                           >
                             <CheckCircle size={14} />
@@ -1403,15 +1405,15 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                       style={{
                         padding: '12px 16px',
                         backgroundColor: connectionTestResult.success
-                          ? `${theme.colors.success || '#10b981'}15`
-                          : `${theme.colors.error || '#ef4444'}15`,
-                        border: `1px solid ${connectionTestResult.success ? theme.colors.success || '#10b981' : theme.colors.error || '#ef4444'}40`,
+                          ? `${theme.colors.success}15`
+                          : `${theme.colors.error}15`,
+                        border: `1px solid ${connectionTestResult.success ? theme.colors.success : theme.colors.error}40`,
                         borderRadius: '8px',
                         marginBottom: '16px',
                         fontSize: '13px',
                         color: connectionTestResult.success
-                          ? theme.colors.success || '#10b981'
-                          : theme.colors.error || '#ef4444',
+                          ? theme.colors.success
+                          : theme.colors.error,
                       }}
                     >
                       {connectionTestResult.message}
@@ -1493,8 +1495,8 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                       <div
                         style={{
                           padding: '16px',
-                          backgroundColor: `${theme.colors.error || '#ef4444'}15`,
-                          border: `1px solid ${theme.colors.error || '#ef4444'}40`,
+                          backgroundColor: `${theme.colors.error}15`,
+                          border: `1px solid ${theme.colors.error}40`,
                           borderRadius: '8px',
                           marginBottom: '16px',
                         }}
@@ -1509,7 +1511,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                           <AlertCircle
                             size={20}
                             style={{
-                              color: theme.colors.error || '#ef4444',
+                              color: theme.colors.error,
                               flexShrink: 0,
                               marginTop: '2px',
                             }}
@@ -1519,7 +1521,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                               style={{
                                 fontSize: '14px',
                                 fontWeight: 600,
-                                color: theme.colors.error || '#ef4444',
+                                color: theme.colors.error,
                                 marginBottom: '8px',
                               }}
                             >
@@ -1746,7 +1748,7 @@ export const AuthDetails: React.FC<AuthDetailsProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: '4px',
-                      color: theme.colors.success || '#10b981',
+                      color: theme.colors.success,
                       fontSize: '12px',
                       fontWeight: 500,
                     }}

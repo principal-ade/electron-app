@@ -887,9 +887,7 @@ export function RepoExplorerPage({
       id: 'vibe-coding-isrecord',
       name: isScanning ? 'Scanned files' : 'isRecord files',
       enabled: true,
-      color: isScanning
-        ? (theme.colors.primary ?? '#3b82f6')
-        : (theme.colors.warning ?? '#f59e0b'),
+      color: isScanning ? theme.colors.primary : theme.colors.warning,
       opacity: isScanning ? 0.2 : 0.45,
       priority: 110,
       items: vibeCodingPaths.map((path) => ({
@@ -919,7 +917,7 @@ export function RepoExplorerPage({
       id: 'vibe-coding-scan-window',
       name: 'Scanning...',
       enabled: true,
-      color: theme.colors.warning ?? '#f59e0b',
+      color: theme.colors.warning,
       opacity: 0.5,
       priority: 111,
       items: vibeCodingData.scanWindowPaths.map((path) => ({
@@ -1578,7 +1576,10 @@ export function RepoExplorerPage({
                 ? This permanently removes the published tour for everyone. This
                 cannot be undone.
                 {deleteError && (
-                  <span className="block mt-3" style={{ color: '#dc2626' }}>
+                  <span
+                    className="block mt-3"
+                    style={{ color: theme.colors.error }}
+                  >
                     {deleteError}
                   </span>
                 )}
@@ -4965,7 +4966,7 @@ const TourAudioControl: React.FC<{
 }> = ({ status, progress, onGenerate }) => {
   const { theme } = useTheme();
   const muted = theme.colors.textMuted;
-  const accent = theme.colors.primary ?? '#3b82f6';
+  const accent = theme.colors.primary;
 
   const cooldownMinutes = useMemo(() => {
     if (!status.canGenerateAt) return 0;
@@ -5023,7 +5024,7 @@ const TourAudioControl: React.FC<{
       <div className={rowStyle}>
         <span
           className="inline-flex items-center gap-1"
-          style={{ color: '#dc2626', ...labelStyle }}
+          style={{ color: theme.colors.error, ...labelStyle }}
         >
           <AlertTriangle size={12} />
           {progress.error ?? 'Generation failed'}

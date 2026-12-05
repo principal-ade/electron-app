@@ -226,7 +226,7 @@ export const AgentConnectionVisualizer: React.FC<
               y1="155"
               x2="340"
               y2="155"
-              stroke="#ef4444"
+              stroke={theme.colors.error}
               strokeWidth="2"
               strokeDasharray="5,5"
               opacity="0.6"
@@ -249,7 +249,7 @@ export const AgentConnectionVisualizer: React.FC<
               <circle
                 key={`agent-to-mcp-${index}`}
                 r="3"
-                fill="#ef4444"
+                fill={theme.colors.error}
                 opacity="0.8"
               >
                 <animateMotion

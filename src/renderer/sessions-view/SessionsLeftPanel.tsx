@@ -393,9 +393,7 @@ const SessionRow: React.FC<{
               padding: spacing.xs,
               background: 'transparent',
               border: 'none',
-              color: hovered
-                ? (theme.colors.error ?? '#dc2626')
-                : theme.colors.textSecondary,
+              color: hovered ? theme.colors.error : theme.colors.textSecondary,
               cursor: 'pointer',
             }}
           >

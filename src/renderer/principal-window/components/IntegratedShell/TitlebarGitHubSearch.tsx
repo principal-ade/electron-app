@@ -530,7 +530,7 @@ export const TitlebarGitHubSearch: React.FC = () => {
           padding: '6px 12px',
           borderRadius: '8px',
           backgroundColor: theme.colors.background,
-          border: `1px solid ${flashLabel ? '#22c55e' : isFocused ? theme.colors.primary : theme.colors.border}`,
+          border: `1px solid ${flashLabel ? theme.colors.success : isFocused ? theme.colors.primary : theme.colors.border}`,
           transition:
             'border-color 0.2s, box-shadow 0.2s, background-color 0.15s',
           cursor: 'text',
@@ -540,7 +540,7 @@ export const TitlebarGitHubSearch: React.FC = () => {
         {flashLabel ? (
           <ExternalLink
             size={14}
-            color="#22c55e"
+            color={theme.colors.success}
             style={{ flexShrink: 0, transition: 'color 0.2s' }}
           />
         ) : (
@@ -590,7 +590,7 @@ export const TitlebarGitHubSearch: React.FC = () => {
             border: 'none',
             outline: 'none',
             background: 'transparent',
-            color: flashLabel ? '#22c55e' : theme.colors.text,
+            color: flashLabel ? theme.colors.success : theme.colors.text,
             fontSize: `${theme.fontSizes[1]}px`,
             fontFamily: theme.fonts.body,
             flex: 1,

@@ -161,9 +161,9 @@ export const PushToRemoteModal: React.FC<PushToRemoteModalProps> = ({
               gap: '8px',
               padding: '10px 14px',
               borderRadius: '6px',
-              backgroundColor: `${theme.colors.info ?? '#3b82f6'}15`,
-              border: `1px solid ${theme.colors.info ?? '#3b82f6'}40`,
-              color: theme.colors.info ?? '#3b82f6',
+              backgroundColor: `${theme.colors.info}15`,
+              border: `1px solid ${theme.colors.info}40`,
+              color: theme.colors.info,
               fontSize: `${theme.fontSizes[1]}px`,
               fontFamily: theme.fonts.body,
             }}

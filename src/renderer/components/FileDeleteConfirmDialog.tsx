@@ -55,10 +55,7 @@ export const FileDeleteConfirmDialog: React.FC<
             marginBottom: '16px',
           }}
         >
-          <Trash2
-            size={24}
-            style={{ color: theme.colors.error || '#ef4444' }}
-          />
+          <Trash2 size={24} style={{ color: theme.colors.error }} />
           <h3
             style={{
               margin: 0,
@@ -101,7 +98,7 @@ export const FileDeleteConfirmDialog: React.FC<
           style={{
             margin: '0 0 20px 0',
             fontSize: '14px',
-            color: theme.colors.error || '#ef4444',
+            color: theme.colors.error,
             fontWeight: '500',
           }}
         >
@@ -142,7 +139,7 @@ export const FileDeleteConfirmDialog: React.FC<
             onClick={onConfirm}
             style={{
               padding: '8px 16px',
-              backgroundColor: theme.colors.error || '#ef4444',
+              backgroundColor: theme.colors.error,
               border: 'none',
               borderRadius: '4px',
               color: theme.colors.background,
@@ -155,8 +152,7 @@ export const FileDeleteConfirmDialog: React.FC<
               e.currentTarget.style.backgroundColor = '#dc2626';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor =
-                theme.colors.error || '#ef4444';
+              e.currentTarget.style.backgroundColor = theme.colors.error;
             }}
           >
             Delete File

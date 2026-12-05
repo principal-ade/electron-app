@@ -175,17 +175,17 @@ export const CityCard: React.FC<CityCardProps> = ({
 
   const aheadBadgeStyle: React.CSSProperties = {
     ...branchBadgeStyle,
-    color: '#10b981', // Green
+    color: theme.colors.success, // Green
   };
 
   const behindBadgeStyle: React.CSSProperties = {
     ...branchBadgeStyle,
-    color: '#f59e0b', // Orange
+    color: theme.colors.warning, // Orange
   };
 
   const divergedBadgeStyle: React.CSSProperties = {
     ...branchBadgeStyle,
-    color: '#ef4444', // Red
+    color: theme.colors.error, // Red
   };
 
   const usersContainerStyle: React.CSSProperties = {
@@ -664,7 +664,10 @@ export const CityCard: React.FC<CityCardProps> = ({
                       userGitStatus.stagedFiles.length > 0 && (
                         <div style={fileGroupStyle}>
                           <div
-                            style={{ ...fileGroupLabelStyle, color: '#22c55e' }}
+                            style={{
+                              ...fileGroupLabelStyle,
+                              color: theme.colors.success,
+                            }}
                           >
                             Staged ({userGitStatus.stagedFiles.length})
                           </div>
@@ -680,7 +683,10 @@ export const CityCard: React.FC<CityCardProps> = ({
                       userGitStatus.modifiedFiles.length > 0 && (
                         <div style={fileGroupStyle}>
                           <div
-                            style={{ ...fileGroupLabelStyle, color: '#f59e0b' }}
+                            style={{
+                              ...fileGroupLabelStyle,
+                              color: theme.colors.warning,
+                            }}
                           >
                             Modified ({userGitStatus.modifiedFiles.length})
                           </div>
@@ -696,7 +702,10 @@ export const CityCard: React.FC<CityCardProps> = ({
                       userGitStatus.untrackedFiles.length > 0 && (
                         <div style={fileGroupStyle}>
                           <div
-                            style={{ ...fileGroupLabelStyle, color: '#3b82f6' }}
+                            style={{
+                              ...fileGroupLabelStyle,
+                              color: theme.colors.info,
+                            }}
                           >
                             Untracked ({userGitStatus.untrackedFiles.length})
                           </div>
@@ -712,7 +721,10 @@ export const CityCard: React.FC<CityCardProps> = ({
                       userGitStatus.deletedFiles.length > 0 && (
                         <div style={fileGroupStyle}>
                           <div
-                            style={{ ...fileGroupLabelStyle, color: '#ef4444' }}
+                            style={{
+                              ...fileGroupLabelStyle,
+                              color: theme.colors.error,
+                            }}
                           >
                             Deleted ({userGitStatus.deletedFiles.length})
                           </div>

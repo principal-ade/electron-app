@@ -292,7 +292,7 @@ export const AgentSetupWizard: React.FC<AgentSetupWizardProps> = ({
           >
             <div
               className="flex items-center gap-2"
-              style={{ color: '#f87171' }}
+              style={{ color: theme.colors.error }}
             >
               <AlertCircle size={20} />
               <span>{error}</span>

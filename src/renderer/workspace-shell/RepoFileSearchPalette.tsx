@@ -321,10 +321,10 @@ export const RepoFileSearchPalette: React.FC<RepoFileSearchPaletteProps> = ({
             style={{
               flex: 1,
               padding: '8px 10px',
-              background: theme.colors.backgroundSecondary || '#1e1e1e',
-              border: `1px solid ${theme.colors.border || '#3e3e3e'}`,
+              background: theme.colors.backgroundSecondary,
+              border: `1px solid ${theme.colors.border}`,
               borderRadius: 4,
-              color: theme.colors.text || '#ffffff',
+              color: theme.colors.text,
               fontSize: theme.fontSizes[3],
               fontFamily: theme.fonts.body,
               outline: 'none',

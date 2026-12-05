@@ -749,7 +749,7 @@ export const TopicDescriptionBody: React.FC<TopicDescriptionBodyProps> = ({
                 top: 0,
                 zIndex: 3,
                 padding: '8px 12px',
-                background: theme.colors.error || '#ef4444',
+                background: theme.colors.error,
                 color: '#ffffff',
                 fontSize: theme.fontSizes[1],
                 fontWeight: theme.fontWeights.medium,

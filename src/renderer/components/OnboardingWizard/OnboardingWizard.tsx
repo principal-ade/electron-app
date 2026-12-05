@@ -1066,19 +1066,16 @@ const GitConfigStep: React.FC<GitConfigStepProps> = ({
               gap: 12,
               padding: '12px 16px',
               backgroundColor: hasName
-                ? `${theme.colors.success || '#4CAF50'}10`
-                : `${theme.colors.warning || '#FF9800'}10`,
-              border: `1px solid ${hasName ? theme.colors.success || '#4CAF50' : theme.colors.warning || '#FF9800'}30`,
+                ? `${theme.colors.success}10`
+                : `${theme.colors.warning}10`,
+              border: `1px solid ${hasName ? theme.colors.success : theme.colors.warning}30`,
               borderRadius: 8,
             }}
           >
             {hasName ? (
-              <CheckCircle
-                size={18}
-                color={theme.colors.success || '#4CAF50'}
-              />
+              <CheckCircle size={18} color={theme.colors.success} />
             ) : (
-              <Info size={18} color={theme.colors.warning || '#FF9800'} />
+              <Info size={18} color={theme.colors.warning} />
             )}
             {editingName ? (
               <input
@@ -1129,7 +1126,7 @@ const GitConfigStep: React.FC<GitConfigStepProps> = ({
                       </strong>
                     </>
                   ) : (
-                    <span style={{ color: theme.colors.warning || '#FF9800' }}>
+                    <span style={{ color: theme.colors.warning }}>
                       No name configured
                     </span>
                   )}
@@ -1175,19 +1172,16 @@ const GitConfigStep: React.FC<GitConfigStepProps> = ({
               gap: 12,
               padding: '12px 16px',
               backgroundColor: hasEmail
-                ? `${theme.colors.success || '#4CAF50'}10`
-                : `${theme.colors.warning || '#FF9800'}10`,
-              border: `1px solid ${hasEmail ? theme.colors.success || '#4CAF50' : theme.colors.warning || '#FF9800'}30`,
+                ? `${theme.colors.success}10`
+                : `${theme.colors.warning}10`,
+              border: `1px solid ${hasEmail ? theme.colors.success : theme.colors.warning}30`,
               borderRadius: 8,
             }}
           >
             {hasEmail ? (
-              <CheckCircle
-                size={18}
-                color={theme.colors.success || '#4CAF50'}
-              />
+              <CheckCircle size={18} color={theme.colors.success} />
             ) : (
-              <Info size={18} color={theme.colors.warning || '#FF9800'} />
+              <Info size={18} color={theme.colors.warning} />
             )}
             {editingEmail ? (
               <input
@@ -1238,7 +1232,7 @@ const GitConfigStep: React.FC<GitConfigStepProps> = ({
                       </strong>
                     </>
                   ) : (
-                    <span style={{ color: theme.colors.warning || '#FF9800' }}>
+                    <span style={{ color: theme.colors.warning }}>
                       No email configured
                     </span>
                   )}
@@ -1945,7 +1939,7 @@ const ScanningStep: React.FC<ScanningStepProps> = ({
               ) && (
                 <>
                   {' • '}
-                  <span style={{ color: theme.colors.success || '#10b981' }}>
+                  <span style={{ color: theme.colors.success }}>
                     {
                       foundProjects.filter(
                         (p) => p.registered === true && !p.alreadyRegistered,
@@ -1968,7 +1962,7 @@ const ScanningStep: React.FC<ScanningStepProps> = ({
                   {foundProjects.some((p) => p.registered === false) && (
                     <>
                       {' • '}
-                      <span style={{ color: theme.colors.error || '#ef4444' }}>
+                      <span style={{ color: theme.colors.error }}>
                         {
                           foundProjects.filter((p) => p.registered === false)
                             .length
@@ -2033,7 +2027,7 @@ const ScanningStep: React.FC<ScanningStepProps> = ({
                         style={{
                           fontFamily: theme.fonts.body,
                           fontSize: `${theme.fontSizes[0]}px`,
-                          color: theme.colors.error || '#ef4444',
+                          color: theme.colors.error,
                           marginTop: 4,
                         }}
                       >
@@ -2043,16 +2037,10 @@ const ScanningStep: React.FC<ScanningStepProps> = ({
                   </div>
                   {project.registered === true &&
                     !project.alreadyRegistered && (
-                      <CheckCircle
-                        size={20}
-                        color={theme.colors.success || '#10b981'}
-                      />
+                      <CheckCircle size={20} color={theme.colors.success} />
                     )}
                   {project.registered === false && (
-                    <AlertCircle
-                      size={20}
-                      color={theme.colors.error || '#ef4444'}
-                    />
+                    <AlertCircle size={20} color={theme.colors.error} />
                   )}
                 </div>
               ))}
@@ -2252,8 +2240,8 @@ const GitHubCliStep: React.FC<GitHubCliStepProps> = ({
   onRecheck,
 }) => {
   const { isLoading, isConfigured, source, user, error } = status;
-  const successColor = theme.colors.success || '#10b981';
-  const warningColor = theme.colors.warning || '#FF9800';
+  const successColor = theme.colors.success;
+  const warningColor = theme.colors.warning;
 
   const subtitle = isLoading
     ? 'Checking your GitHub CLI session.'
@@ -2546,7 +2534,7 @@ const GitHubCliStep: React.FC<GitHubCliStepProps> = ({
             gap: 8,
             fontFamily: theme.fonts.body,
             fontSize: `${theme.fontSizes[0]}px`,
-            color: theme.colors.error || '#ef4444',
+            color: theme.colors.error,
           }}
         >
           <AlertCircle size={14} />
@@ -2596,8 +2584,8 @@ const SkillsStep: React.FC<SkillsStepProps> = ({
   onToggleSkill,
   onInstall,
 }) => {
-  const successColor = theme.colors.success || '#10b981';
-  const errorColor = theme.colors.error || '#ef4444';
+  const successColor = theme.colors.success;
+  const errorColor = theme.colors.error;
 
   const selectable = ALL_SKILL_DETAILS.filter(
     (skill) => rows[skill.name]?.status !== 'installed',
@@ -2833,12 +2821,12 @@ const ReadyStep: React.FC<ReadyStepProps> = ({ theme }) => (
       style={{
         display: 'inline-flex',
         padding: 32,
-        backgroundColor: `${theme.colors.success || '#10b981'}15`,
+        backgroundColor: `${theme.colors.success}15`,
         borderRadius: '50%',
         marginBottom: 24,
       }}
     >
-      <CheckCircle size={64} color={theme.colors.success || '#10b981'} />
+      <CheckCircle size={64} color={theme.colors.success} />
     </div>
 
     <h2

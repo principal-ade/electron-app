@@ -77,8 +77,8 @@ export const TitlebarButton: React.FC<TitlebarButtonProps> = ({
             width: '7px',
             height: '7px',
             borderRadius: '50%',
-            backgroundColor: badgeColor || theme.colors.warning || '#fbbf24',
-            boxShadow: `0 0 4px ${badgeColor || theme.colors.warning || '#fbbf24'}80`,
+            backgroundColor: badgeColor || theme.colors.warning,
+            boxShadow: `0 0 4px ${badgeColor || theme.colors.warning}80`,
           }}
         />
       )}

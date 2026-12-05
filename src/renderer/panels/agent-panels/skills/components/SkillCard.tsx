@@ -274,10 +274,10 @@ export const SkillCard: React.FC<SkillCardProps> = ({
                   gap: '4px',
                   padding: '2px 6px',
                   borderRadius: theme.radii[1],
-                  backgroundColor: '#16a34a15', // green
+                  backgroundColor: `${theme.colors.success}15`, // green
                   border: `1px solid #16a34a30`,
                   fontSize: theme.fontSizes[0],
-                  color: '#16a34a',
+                  color: theme.colors.success,
                   fontWeight: 500,
                   width: 'fit-content',
                 }}
@@ -341,10 +341,10 @@ export const SkillCard: React.FC<SkillCardProps> = ({
                   gap: '4px',
                   padding: '2px 6px',
                   borderRadius: theme.radii[1],
-                  backgroundColor: '#f59e0b15', // warning amber
+                  backgroundColor: `${theme.colors.warning}15`, // warning amber
                   border: '1px solid #f59e0b30',
                   fontSize: theme.fontSizes[0],
-                  color: '#f59e0b',
+                  color: theme.colors.warning,
                   fontWeight: 500,
                   width: 'fit-content',
                 }}
