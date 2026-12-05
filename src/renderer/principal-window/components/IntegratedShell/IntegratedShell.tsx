@@ -532,6 +532,19 @@ export const IntegratedShell: React.FC = () => {
     [openOverlay, selectSurface],
   );
 
+  // Sidebar clicks differ from other callers in one way: clicking the rail
+  // item for the overlay that is already up takes it back down.
+  const requestViewFromSidebar = useCallback(
+    (view: NavigationView) => {
+      if (isWorkspaceView(view)) {
+        selectSurface(view);
+      } else {
+        toggleOverlay(view);
+      }
+    },
+    [selectSurface, toggleOverlay],
+  );
+
   const handleOpenRepository = useCallback(
     (repository: RepositorySelectedPayload) => {
       setSelectedRepository(repository);
@@ -861,7 +874,7 @@ export const IntegratedShell: React.FC = () => {
       <NavigationSidebar
         activeView={surface}
         activeOverlay={overlay}
-        onViewChange={requestView}
+        onViewChange={requestViewFromSidebar}
         leftPanelCollapsed={sidebarCollapsed}
         onToggleLeftPanel={() => {
           void handleToggleSidebar();

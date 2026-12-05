@@ -139,3 +139,25 @@ test('Requests is a persistent portal surface, not a standalone overlay', () => 
   rerender(<PrincipalPortal {...props} workspaceView="projects" />);
   expect(screen.getByTestId('workspace-shell')).toBe(shell);
 });
+
+test('clicking an open standalone view asks for it again without toggling the left panel', async () => {
+  const onViewChange = jest.fn();
+  const onToggleLeftPanel = jest.fn();
+  render(
+    <NavigationSidebar
+      activeView="home-panel"
+      activeOverlay="monitoring"
+      onViewChange={onViewChange}
+      leftPanelCollapsed={false}
+      onToggleLeftPanel={onToggleLeftPanel}
+    />,
+  );
+
+  await waitFor(() =>
+    expect(UserPreferencesService.getPreferences).toHaveBeenCalled(),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Monitor' }));
+
+  expect(onViewChange).toHaveBeenCalledWith('monitoring');
+  expect(onToggleLeftPanel).not.toHaveBeenCalled();
+});

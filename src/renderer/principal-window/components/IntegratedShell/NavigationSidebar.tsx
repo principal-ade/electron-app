@@ -297,17 +297,19 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
     });
   }
 
+  // Overlays raised over the workspace; they leave the left panel alone.
+  const isStandaloneView = (item: NavItem) =>
+    item.id === 'monitoring' ||
+    item.id === 'integrations' ||
+    item.id === 'settings';
+
   const isItemActive = (item: NavItem) => {
     if (item.id === 'more') {
       return morePopupOpen || moreNavItems.some(isItemActive);
     }
-    const isStandaloneView =
-      item.id === 'monitoring' ||
-      item.id === 'integrations' ||
-      item.id === 'settings';
     return item.id === 'repository'
       ? isRepositoryActive
-      : isStandaloneView
+      : isStandaloneView(item)
         ? activeOverlay === item.id
         : !isRepositoryActive && activeView === item.id;
   };
@@ -347,7 +349,7 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
           }
           setMorePopupAnchor(null);
           setHoveredNavItemId(null);
-          if (active || leftPanelCollapsed) {
+          if (!isStandaloneView(item) && (active || leftPanelCollapsed)) {
             onToggleLeftPanel();
           }
           if (item.id === 'repository') {
