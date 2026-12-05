@@ -576,7 +576,7 @@ export const RepoActivityCard: React.FC<RepoActivityCardProps> = ({
         id: 'added',
         name: 'Added',
         enabled: true,
-        color: theme.colors.success, // green
+        color: '#22c55e', // green
         priority: 10,
         items: addedFiles.map((path) => ({
           path,
@@ -591,7 +591,7 @@ export const RepoActivityCard: React.FC<RepoActivityCardProps> = ({
         id: 'modified',
         name: 'Modified',
         enabled: true,
-        color: theme.colors.warning, // amber
+        color: '#f59e0b', // amber
         priority: 9,
         items: modifiedFiles.map((path) => ({
           path,
@@ -606,7 +606,7 @@ export const RepoActivityCard: React.FC<RepoActivityCardProps> = ({
         id: 'removed',
         name: 'Removed',
         enabled: true,
-        color: theme.colors.error, // red
+        color: '#ef4444', // red
         priority: 8,
         items: removedFiles.map((path) => ({
           path,

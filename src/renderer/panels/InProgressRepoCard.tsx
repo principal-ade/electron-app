@@ -56,11 +56,7 @@ function diffBarWidthPct(lines: number): number {
 }
 
 export type InProgressFileStatus =
-  | 'added'
-  | 'modified'
-  | 'deleted'
-  | 'renamed'
-  | 'untracked';
+  'added' | 'modified' | 'deleted' | 'renamed' | 'untracked';
 
 export interface InProgressChangedFile {
   path: string;
@@ -484,7 +480,7 @@ export const InProgressRepoCard: React.FC<InProgressRepoCardProps> = ({
         id: 'added',
         name: 'Added',
         enabled: true,
-        color: theme.colors.success,
+        color: '#22c55e',
         priority: 10,
         items: added.map((path) => ({
           path,
@@ -498,7 +494,7 @@ export const InProgressRepoCard: React.FC<InProgressRepoCardProps> = ({
         id: 'modified',
         name: 'Modified',
         enabled: true,
-        color: theme.colors.warning,
+        color: '#f59e0b',
         priority: 9,
         items: modified.map((path) => ({
           path,
@@ -512,7 +508,7 @@ export const InProgressRepoCard: React.FC<InProgressRepoCardProps> = ({
         id: 'removed',
         name: 'Removed',
         enabled: true,
-        color: theme.colors.error,
+        color: '#ef4444',
         priority: 8,
         items: removed.map((path) => ({
           path,
