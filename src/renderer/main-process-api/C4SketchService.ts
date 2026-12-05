@@ -4,7 +4,9 @@ import type { C4Sketch } from '@principal-ai/subsystems-react';
 import type {
   C4SketchRouterType,
   C4SketchSummary,
+  DeploymentCheckResult,
   GetC4SketchInput,
+  ObserveDeploymentsInput,
   SharedC4SketchDetail,
 } from '../../shared/tipc/c4SketchRouterTypes';
 import type { SharedTopicResult } from '../../shared/tipc/topicRouterTypes';
@@ -17,6 +19,9 @@ interface C4SketchClient {
   c4Sketch_fetchShared: (
     input: GetC4SketchInput,
   ) => Promise<SharedTopicResult<SharedC4SketchDetail>>;
+  c4Sketch_observeDeployments: (
+    input: ObserveDeploymentsInput,
+  ) => Promise<DeploymentCheckResult>;
 }
 
 let client: C4SketchClient | null = null;
@@ -43,5 +48,16 @@ export class C4SketchService {
     id: string,
   ): Promise<SharedTopicResult<SharedC4SketchDetail>> {
     return getClient().c4Sketch_fetchShared({ id });
+  }
+
+  /** Whether the declared resources are running, as seen from this computer. */
+  static observeDeployments(
+    resourceKeys: string[],
+    options: { force?: boolean } = {},
+  ): Promise<DeploymentCheckResult> {
+    return getClient().c4Sketch_observeDeployments({
+      resourceKeys,
+      force: options.force === true,
+    });
   }
 }

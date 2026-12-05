@@ -4,6 +4,24 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import type { C4Sketch } from '@principal-ai/subsystems-react';
 
+/**
+ * Where a container is declared to run. Shown as text and used to ask the
+ * provider about that one resource; a malformed anchor is dropped rather than
+ * failing the sketch.
+ */
+const deploymentSchema = z
+  .object({
+    resourceKey: z.string().min(1).max(300),
+    provider: z.string().min(1).max(40),
+    resourceType: z.string().min(1).max(60),
+    name: z.string().min(1).max(200),
+    source: z
+      .object({ tool: z.string(), file: z.string(), pointer: z.string() })
+      .optional(),
+  })
+  .optional()
+  .catch(undefined);
+
 const nodeSchema = z
   .object({
     id: z.string().min(1),
@@ -16,6 +34,7 @@ const nodeSchema = z
     description: z.string().optional(),
     parentId: z.string().optional(),
     members: z.array(z.string()).optional(),
+    deployment: deploymentSchema,
   })
   .passthrough();
 

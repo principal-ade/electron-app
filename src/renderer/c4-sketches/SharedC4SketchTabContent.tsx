@@ -13,6 +13,7 @@ import { C4SketchView } from '@principal-ai/subsystems-react';
 import type { SharedC4SketchDetail } from '../../shared/tipc/c4SketchRouterTypes';
 import { C4SketchService } from '../main-process-api/C4SketchService';
 import { SharedShareStrip } from '../panels/SharedShareStrip';
+import { useSketchDeployments } from './useSketchDeployments';
 
 type State =
   | { status: 'loading' }
@@ -49,6 +50,10 @@ export const SharedC4SketchTabContent: React.FC<{ sketchId: string }> = ({
       cancelled = true;
     };
   }, [sketchId]);
+
+  const { deployments, onOpenExternal, providers } = useSketchDeployments(
+    state.status === 'ready' ? state.detail.sketch.model : null,
+  );
 
   if (state.status !== 'ready') {
     return (
@@ -92,6 +97,9 @@ export const SharedC4SketchTabContent: React.FC<{ sketchId: string }> = ({
           sketch={sketch}
           // Keep view state apart from a local sketch with the same id.
           persistKey={`shared-c4-sketch-${sketchId}`}
+          deployments={deployments}
+          onOpenExternal={onOpenExternal}
+          providers={providers}
         />
       </div>
     </div>

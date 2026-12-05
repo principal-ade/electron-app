@@ -2,6 +2,7 @@ import React from 'react';
 import { useTheme } from '@principal-ade/industry-theme';
 import { C4SketchView, type C4Sketch } from '@principal-ai/subsystems-react';
 import { C4SketchService } from '../main-process-api/C4SketchService';
+import { useSketchDeployments } from './useSketchDeployments';
 
 export const C4SketchTabContent: React.FC<{ sketchId: string }> = ({
   sketchId,
@@ -48,6 +49,10 @@ export const C4SketchTabContent: React.FC<{ sketchId: string }> = ({
     };
   }, [sketchId]);
 
+  const { deployments, onOpenExternal, providers } = useSketchDeployments(
+    state.id === sketchId ? state.sketch?.model : null,
+  );
+
   const loading = state.id !== sketchId || state.loading;
   if (loading || !state.sketch || state.error)
     return (
@@ -69,6 +74,9 @@ export const C4SketchTabContent: React.FC<{ sketchId: string }> = ({
       key={sketchId}
       sketch={state.sketch}
       persistKey={`c4-sketch-${sketchId}`}
+      deployments={deployments}
+      onOpenExternal={onOpenExternal}
+      providers={providers}
     />
   );
 };
