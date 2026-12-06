@@ -191,4 +191,112 @@ describe('DeploymentObservationService', () => {
       checkedAt: '2026-12-05T12:00:00.000Z',
     });
   });
+
+  describe('neon', () => {
+    /** A Neon API stand-in, as the CLI-backed fetch would answer. */
+    function fakeNeon(
+      routes: Record<string, { status?: number; body: unknown }>,
+    ) {
+      const seen: string[] = [];
+      const fetchImpl = (async (input: string | URL | Request) => {
+        const url = new URL(String(input));
+        const path = `${url.pathname.replace('/api/v2', '')}${url.search}`;
+        seen.push(path);
+        const route =
+          routes[path] ?? routes[url.pathname.replace('/api/v2', '')];
+        return new Response(
+          JSON.stringify(route ? route.body : { message: 'not found' }),
+          { status: route ? (route.status ?? 200) : 404 },
+        );
+      }) as typeof fetch;
+      return { fetchImpl, seen };
+    }
+
+    it('checks a declared database through the Neon CLI login, beside Cloudflare', async () => {
+      const cloudflare = fakeCloudflare(oneAccount);
+      const neon = fakeNeon({
+        '/projects?limit=1': {
+          status: 400,
+          body: { message: 'org_id is required' },
+        },
+        '/users/me/organizations': {
+          body: { organizations: [{ id: 'org-acme-1', name: 'Acme' }] },
+        },
+        '/projects?limit=1&org_id=org-acme-1': { body: { projects: [] } },
+        '/projects?limit=100&search=calm-sea-2&org_id=org-acme-1': {
+          body: { projects: [{ id: 'calm-sea-2', name: 'openbot' }] },
+        },
+      });
+      const service = new DeploymentObservationService({
+        getCloudflareToken: async () => TOKEN,
+        getNeonFetch: async () => neon.fetchImpl,
+        fetch: cloudflare.fetchImpl,
+        now: clock().now,
+      });
+
+      const result = await service.observe([
+        'cloudflare:worker:api',
+        'neon:database:calm-sea-2',
+        'aws:lambda:thing',
+      ]);
+
+      expect(
+        result.observations.map((o) => [o.resourceKey, o.status, o.source]),
+      ).toEqual([
+        ['cloudflare:worker:api', 'deployed', 'cloudflare-api'],
+        ['neon:database:calm-sea-2', 'deployed', 'neon-api'],
+      ]);
+      expect(result.providers).toEqual([
+        expect.objectContaining({ provider: 'cloudflare', connected: true }),
+        expect.objectContaining({
+          provider: 'neon',
+          connected: true,
+          account: 'Acme',
+        }),
+      ]);
+      // Neon was only ever asked through its own fetch.
+      expect(
+        cloudflare.seen.every((call) => call.path.startsWith('/accounts')),
+      ).toBe(true);
+      expect(neon.seen.length).toBeGreaterThan(0);
+    });
+
+    it('says how to log in when there is no Neon login, and Cloudflare is not asked', async () => {
+      const cloudflare = fakeCloudflare(oneAccount);
+      const service = new DeploymentObservationService({
+        getCloudflareToken: async () => TOKEN,
+        getNeonFetch: async () => null,
+        fetch: cloudflare.fetchImpl,
+        now: clock().now,
+      });
+      const result = await service.observe(['neon:database:openbot']);
+      expect(result.observations).toEqual([]);
+      expect(result.providers).toEqual([
+        {
+          provider: 'neon',
+          connected: false,
+          error:
+            'No Neon login on this computer. Run `npx neon login`, then connect.',
+        },
+      ]);
+      expect(cloudflare.seen).toEqual([]);
+    });
+
+    it('a lapsed Neon login is a reason, not a crash', async () => {
+      const service = new DeploymentObservationService({
+        getCloudflareToken: async () => null,
+        getNeonFetch: async () =>
+          (async () => {
+            throw new Error('the Neon CLI could not make the request');
+          }) as typeof fetch,
+        now: clock().now,
+      });
+      const result = await service.observe(['neon:database:openbot']);
+      expect(result.providers[0]).toMatchObject({
+        provider: 'neon',
+        connected: false,
+        error: 'could not reach the Neon API',
+      });
+    });
+  });
 });

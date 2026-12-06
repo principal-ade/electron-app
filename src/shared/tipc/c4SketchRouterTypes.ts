@@ -30,7 +30,7 @@ export interface ObserveDeploymentsInput {
 
 /** Whether this computer can look at a provider's account, and when it last did. */
 export interface DeploymentProviderStatus extends C4ProviderStatus {
-  /** Provider id, as on a container's deployment anchor: `cloudflare`. */
+  /** Provider id, as on a container's deployment anchor: `cloudflare`, `neon`. */
   provider: string;
 }
 
